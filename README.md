@@ -19,7 +19,7 @@ Touch buttons appear on phones and tablets.
 
 ## What's in it
 
-- Ten levels that get steadily harder, and 53 random tracks. Many are zigzag descents: curved walls send you back the other way, so you have to turn around
+- Ten levels that get steadily harder, and 51 random tracks. Many are zigzag descents: curved walls send you back the other way, so you have to turn around
 - A different setting for each level: park, desert, seaside, snow, city and night forest
 - A leaderboard for each track, and a ghost of its fastest rider
 - Original art drawn in code on a canvas, engine sound made with Web Audio, and recordings of real dogs

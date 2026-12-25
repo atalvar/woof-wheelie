@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Woof Wheelie</title>
-<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Ten levels that start gently and get steadily harder, many of them zigzag descents where curved walls send you back and you must turn around, plus random tracks, in settings from a sunset park to a night forest. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard or touch.">
+<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Ten levels, tricky from the start and steadily harder, many of them zigzag descents where curved walls send you back and you must turn around, plus random tracks, in settings from a sunset park to a night forest. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -88,19 +88,19 @@ const DT=1/480,G=10,R=.4,MC=5,IC=2.6,MW=.6,IW=.048,HEAD=[-.08,.86],HR=.2,AX=.85,
 // water extra: {ax,ay,w,p} sway. pools: [x1,x2,y]. wind: [x1,y1,x2,y2,ax,ay].
 // In order of measured difficulty: how often small mistakes on a winning ride end in a crash.
 const LEVELS=[
-{"name":"Walkies","ground":[[-6,14],[-5,0],[8,0],[12,0.7],[16,0],[20,0.9],[25,0],[30,1.2],[36,0],[44,0],[45,14]],"sparks":[[12,0.8],[20,0.8],[30,0.8]],"water":[],"start":1,"goal":41,"hint":"Hold Up to go. Collect every bone, then ride to the kennel.","key":"e1"},
-{"name":"About turn","hint":"The curve sends you back, so press Space to turn around.","key":"z1026","seed":1026,"d":0},
-{"name":"Stepping out","ground":[[-6,14],[-5,0],[7,0],[11,1.2],[15,0.2],[18,0.2],[18.25,0.55],[22,0.55],[22.25,0.9],[27,0.9],[33,-0.6],[37,-0.6],[42,1.4],[47,0],[56,0],[57,14]],"sparks":[[11,0.8],[20,0.8],[33,0.8],[42,0.8]],"water":[],"start":1,"goal":53,"hint":"Steps and a hill. Lean with Left and Right to stay level.","key":"e2"},
-{"name":"Splash","hint":"Water and bubbles end the run. Brake, look, then go.","key":"r206","seed":206,"d":0.6},
-{"name":"Zigzag","hint":"Two drops, two turns. Watch for the bubble.","key":"r1004","seed":1004,"d":0.33},
+{"name":"Splash","hint":"Hold Up to go, Down to brake. Water and bubbles end the run.","key":"r206","seed":206,"d":0.6},
+{"name":"Zigzag","hint":"The curve sends you back, so press Space to turn around.","key":"r1004","seed":1004,"d":0.33},
 {"name":"Upstairs","hint":"Ride right, float up, then press Space and ride back along the top.","ground":[[-6,26],[-5,0],[8,0],[11,1.8],[14,0.2],[18,2.2],[21,0.3],[24,0.3],[24.3,-0.5],[29,-0.5],[33,1.6],[37,-0.2],[42,0],[56,0],[57,26]],"islands":[[[5,8],[10,8.6],[15,8.4],[18,9.7],[21,8.5],[25,8.7],[28,10],[31,8.8],[35,9],[41,9.2],[41,8],[34,7.4],[20,7.1],[7,7.2]]],"wind":[[44,-1,54,13,0,14],[41,10,54,17,-5,0]],"water":[[27,3.6,0,{"ay":1.9,"w":1.3}]],"start":1,"goal":[10.5,9.7,1],"sparks":[[14,0.8],[21,0.8],[33,0.8],[49,6.5,1],[35,9.9,1],[21.5,9.4,1]],"key":"4"},
 {"name":"Rough ground","hint":"Slow down before each drop, then turn around.","key":"z1011","seed":1011,"d":0.33},
+{"name":"Stepping out","hint":"A long ride over gaps and steps. Lean to land level.","key":"r218","seed":218,"d":0.75},
 {"name":"Bad idea","hint":"Three drops, three turns. Mind your head.","key":"z1050","seed":1050,"d":0.66},
-{"name":"Off the lead","hint":"A long, rough ride. Keep something in reserve.","key":"r14","seed":14,"d":1},
+{"name":"About turn","hint":"Three drops with bubbles between them. Watch, then go.","key":"r1008","seed":1008,"d":0.66},
+{"name":"Off the lead","hint":"Big jumps and deep drops. Keep something in reserve.","key":"r4","seed":4,"d":1},
+{"name":"Downhill dash","hint":"Four drops, bubbles on the way. Stay in control.","key":"r1006","seed":1006,"d":1},
 {"name":"Long way home","hint":"Four drops to the kennel. Take your time.","key":"z1012","seed":1012,"d":1}
 ];
 // Seeds and difficulty for random tracks. Every one has been finished by an automatic rider, in the browser too.
-const POOL=[[18,0.85],[6,0.5],[16,0.5],[1,0.5],[12,0.7],[7,0.7],[17,0.7],[4,1],[209,0.6],[201,0.6],[204,0.6],[203,0.6],[213,0.75],[202,0.6],[212,0.75],[207,0.6],[217,0.75],[216,0.75],[208,0.6],[218,0.75],[205,0.6],[215,0.75],[5,0.3],[11,0.5],[13,0.85],[1001,0.33],[1002,0.66],[1005,0.66],[1013,0],[1008,0.66],[1006,1],[1021,0.66],[1018,0.66],[1039,0],[1009,1],[1014,0.33],[1017,0.33],[1019,1],[1047,0.66],[1020,0.33],[1034,0.66],[1040,0.66],[1048,0],[1071,0],[1053,0.66],[1030,0.33],[1025,1],[1079,0.66],[1056,0.66],[1077,0],[1052,0.33],[1041,1],[2,0.7]];
+const POOL=[[18,0.85],[6,0.5],[16,0.5],[1,0.5],[12,0.7],[7,0.7],[17,0.7],[209,0.6],[201,0.6],[204,0.6],[203,0.6],[213,0.75],[202,0.6],[212,0.75],[207,0.6],[217,0.75],[216,0.75],[208,0.6],[205,0.6],[215,0.75],[5,0.3],[11,0.5],[13,0.85],[1001,0.33],[1002,0.66],[1005,0.66],[1013,0],[1021,0.66],[1018,0.66],[1039,0],[1009,1],[1014,0.33],[1017,0.33],[1019,1],[1047,0.66],[1020,0.33],[1034,0.66],[1040,0.66],[1048,0],[1071,0],[1053,0.66],[1030,0.33],[1025,1],[1079,0.66],[1056,0.66],[1077,0],[1052,0.33],[1041,1],[2,0.7],[14,1],[1026,0]];
 // Builds a track from a seed. d is difficulty, 0 to 1. The same seed always gives the same track.
 function gen(seed,d){
  let q=seed*2654435761>>>0;const r=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R2=(a,b)=>a+(b-a)*r();
@@ -242,15 +242,15 @@ function skid(){if(!ac)return;const sr=ac.sampleRate,c=ac.currentTime+.003;if(!s
  const o=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain();o.buffer=skidBuf;o.playbackRate.value=.94+Math.random()*.12;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(700,c);f.frequency.exponentialRampToValueAtTime(2300,c+.07);f.frequency.exponentialRampToValueAtTime(800,c+.24);
  q.gain.setValueAtTime(.001,c);q.gain.exponentialRampToValueAtTime(.7,c+.02);q.gain.exponentialRampToValueAtTime(.001,c+.25);o.connect(f).connect(q).connect(master);o.start(c)}
 // Bone pickup: a clipped bark with its harsh top end rolled off, over a soft cartoon pop.
-// Each bone in a run sounds a semitone higher, up to seven.
-function arf(step,wait,vol){const c=ac.currentTime+.004+wait,up=Math.pow(2,Math.min(step,7)/12),o=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain();
- o.buffer=calls.arf;o.playbackRate.value=1.12*up;f.type='lowpass';f.frequency.value=2600;f.Q.value=.8;q.gain.value=vol;o.connect(f).connect(q).connect(master);o.start(c);
- const p=ac.createOscillator(),e=ac.createGain();p.type='triangle';p.frequency.setValueAtTime(420*up,c);p.frequency.exponentialRampToValueAtTime(840*up,c+.05);e.gain.setValueAtTime(.001,c);e.gain.exponentialRampToValueAtTime(vol*.38,c+.008);e.gain.exponentialRampToValueAtTime(.001,c+.11);p.connect(e).connect(master);p.start(c);p.stop(c+.12)}
+// Every bone sounds the same.
+function arf(vol){const c=ac.currentTime+.004,o=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain();
+ o.buffer=calls.arf;o.playbackRate.value=1.12;f.type='lowpass';f.frequency.value=2600;f.Q.value=.8;q.gain.value=vol;o.connect(f).connect(q).connect(master);o.start(c);
+ const p=ac.createOscillator(),e=ac.createGain();p.type='triangle';p.frequency.setValueAtTime(420,c);p.frequency.exponentialRampToValueAtTime(840,c+.05);e.gain.setValueAtTime(.001,c);e.gain.exponentialRampToValueAtTime(vol*.38,c+.008);e.gain.exponentialRampToValueAtTime(.001,c+.11);p.connect(e).connect(master);p.start(c);p.stop(c+.12)}
 // The dog's mouth: opens for each bark, and wide with the head back for the howl.
-let barkAt=-9,barks=1,howlAt=-9;
+let barkAt=-9,howlAt=-9;
 const pulse=(t,a,n)=>t>a&&t<a+n?Math.sin(Math.PI*(t-a)/n):0;
-function jaw(){const b=clock-barkAt,h=clock-howlAt,o=h>0&&h<.62?Math.min(1,h/.08,(.62-h)/.14):0;return{open:Math.max(barks>1?Math.max(pulse(b,0,.13),pulse(b,.12,.26)):pulse(b,0,.26),o*.85),up:o}}
-function woof(n,last){barkAt=clock;barks=last?2:1;if(!ac)return;if(!calls)makeCalls();arf(n,0,.7);if(last)arf(n+2,.12,.75)}
+function jaw(){const b=clock-barkAt,h=clock-howlAt,o=h>0&&h<.62?Math.min(1,h/.08,(.62-h)/.14):0;return{open:Math.max(pulse(b,0,.26),o*.85),up:o}}
+function woof(){barkAt=clock;if(!ac)return;if(!calls)makeCalls();arf(.7)}
 // Finish: a short howl swooping up and back down, with a soft tone on the same note.
 function awoo(){howlAt=clock;if(!ac)return;if(!calls)makeCalls();const c=ac.currentTime+.005,o=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain(),p=ac.createOscillator(),e=ac.createGain();
  o.buffer=calls.howl;for(const[a,k]of[[o.playbackRate,1],[p.frequency,445]]){a.setValueAtTime(.95*k,c);a.linearRampToValueAtTime(1.38*k,c+.2);a.setValueAtTime(1.38*k,c+.32);a.linearRampToValueAtTime(1.05*k,c+.56)}
@@ -267,7 +267,7 @@ function engine(dt){if(!ac||ac.state!=='running')return;const on=mode==='play'&&
 
 // ---- times and leaderboards ----
 const same=(a,b)=>a.toLowerCase()===b.toLowerCase(),good=r=>r&&typeof r.n==='string'&&typeof r.k==='string'&&Number.isFinite(r.t)&&r.t>0;
-const keyOf=k=>k==='r2'?'2':typeof k==='string'?k:SIM.LEVELS[k].key;
+const keyOf=k=>k==='r2'?'2':k==='r1026'?'z1026':typeof k==='string'?k:SIM.LEVELS[k].key;
 const mine=k=>local.find(r=>r.k===keyOf(k)&&same(r.n,player))?.t;
 function board(k){k=keyOf(k);const m=new Map();for(const r of[...local.map(r=>({...r,id:'me'})),...shared]){if(r.k!==k)continue;const id=r.id+'/'+r.n.toLowerCase(),o=m.get(id);if(!o||r.t<o.t)m.set(id,r)}return[...m.values()].sort((a,b)=>a.t-b.t)}
 function record(k,t){k=keyOf(k);const o=local.find(r=>r.k===k&&same(r.n,player));if(o){if(t>=o.t)return;o.t=t;o.n=player}else local.push({n:player,k,t});store.set(TIMES,local);push()}
@@ -491,7 +491,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt
   while(acc>=SIM.DT){acc-=SIM.DT;const got=s.got;if(s.dead||s.won)break;
    if(mode==='play'&&s.t*20>=rec.length)rec.push([s.x,s.y,s.a,s.dir,s.wh[0].x,s.wh[0].y,s.wh[1].x,s.wh[1].y].map(v=>+v.toFixed(3)));
    SIM.step(s,L,inp);
-   if(s.got!==got){woof(L.sparks.filter((_,j)=>s.got>>j&1).length-1,s.got===(1<<L.sparks.length)-1);const k=Math.log2(s.got^got)|0;burst(L.sparks[k][0],L.sparks[k][1],12,'#ffe45e',3)}
+   if(s.got!==got){woof();const k=Math.log2(s.got^got)|0;burst(L.sparks[k][0],L.sparks[k][1],12,'#ffe45e',3)}
    if(s.hit>4&&mode==='play'){tone(110,50,.12,Math.min(.4,s.hit*.04));const h=s.wh.find(q=>q.on)||s.wh[0];burst(h.x,h.y-.3,5,'#c98a7c',1.5)}
    if(s.dead){const h=SIM.headAt(s);dead=1.3;burst(h[0],h[1],22,s.dead===2?'#9fe3df':'#f6e4da',3);say('whine',.45);$("hintText").textContent=s.dead===2?'Splash. Bath time.':'Bonk. Mind your head.'}
    if(s.won){burst(L.goal[0],L.goal[1],50,'#ffe45e',6);win()}}
