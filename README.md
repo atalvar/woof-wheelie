@@ -19,6 +19,7 @@ On a phone, hold it sideways: touch the right side to go and the left side to br
 
 ## What's in it
 
+- A different hand-coded background for each of the thirty stages, from a sunset park to a black hole
 - Thirty levels that get steadily harder, and 84 random tracks: zigzag descents where you have to turn around, tunnels, floating platforms, bubble hurdles, headwinds and more
 - A different setting for each level: park, desert, seaside, snow, city and night forest
 - A leaderboard for each track, and a ghost of its fastest rider
