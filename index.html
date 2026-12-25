@@ -194,24 +194,43 @@ const fmt=t=>t.toFixed(2);
 // ---- sound ----
 let ac,master;
 function sound(){if(ac){if(ac.state==='suspended')ac.resume();return}
- try{ac=new AudioContext();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);}catch{ac=null}}
+ try{ac=new AudioContext();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);setTimeout(()=>calls||makeCalls(),50)}catch{ac=null}}
 function tone(a,b,d,v=.25,type='sine',wait=0){if(!ac)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q).connect(master);o.start(t);o.stop(t+d)}
 
-// The dog's voice: a buzzy tone sent through three mouth-shaped filters, plus a little breath.
-// pitch and vol are [seconds, value] points; mouth is [frequency, width, loudness] for each filter.
-function voice(c,out,at,{dur,pitch,vol,mouth,open=[1,1],breath,wobble=0}){
- const o=c.createOscillator(),mix=c.createGain(),env=c.createGain(),n=c.createBufferSource(),ng=c.createGain(),b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;ng.gain.value=breath;o.type='sawtooth';
- pitch.forEach(([s,v],i)=>i?o.frequency.exponentialRampToValueAtTime(v,at+s):o.frequency.setValueAtTime(v,at));
- vol.forEach(([s,v],i)=>i?env.gain.linearRampToValueAtTime(v,at+s):env.gain.setValueAtTime(v,at));
- if(wobble){const w=c.createOscillator(),wg=c.createGain();w.frequency.value=5.2;wg.gain.setValueAtTime(0,at);wg.gain.linearRampToValueAtTime(wobble,at+dur*.5);w.connect(wg).connect(o.frequency);w.start(at);w.stop(at+dur)}
- o.connect(mix);n.connect(ng).connect(mix);
- for(const[fr,wd,g0]of mouth){const q=c.createBiquadFilter(),v=c.createGain();q.type='bandpass';q.Q.value=fr/wd;q.frequency.setValueAtTime(fr*open[0],at);q.frequency.linearRampToValueAtTime(fr*open[1],at+dur*.4);v.gain.value=g0;mix.connect(q).connect(v).connect(env)}
- env.connect(out);o.start(at);n.start(at);o.stop(at+dur);n.stop(at+dur)}
-function bark(c,out,at,p=1){voice(c,out,at,{dur:.19,pitch:[[0,260*p],[.045,520*p],[.19,190*p]],vol:[[0,0],[.012,1],[.07,.75],[.19,0]],mouth:[[620,260,1.3],[1250,380,.8],[2600,700,.35]],open:[.6,1.1],breath:.45})}
-function howl(c,out,at){voice(c,out,at,{dur:2.1,pitch:[[0,250],[.45,520],[.9,560],[1.45,540],[2.1,300]],vol:[[0,0],[.18,.55],[.6,.8],[1.4,.7],[2.1,0]],mouth:[[480,160,1.5],[860,220,.7],[2300,600,.1]],open:[.75,1.05],breath:.05,wobble:9})}
-function woof(){if(ac)bark(ac,master,ac.currentTime+.005,.94+Math.random()*.14)}
-function awoo(){if(ac)howl(ac,master,ac.currentTime+.02)}
+// The dog's voice, worked out sample by sample: a throat tone built from harmonics, shaped by a
+// mouth that opens and closes, with rasp, breath and a touch of room echo. Curves are [seconds, value].
+/*DOG-START*/
+const curve=(p,t)=>{if(t<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(t<=p[i][0]){let f=(t-p[i-1][0])/(p[i][0]-p[i-1][0]);f=f*f*(3-2*f);return p[i-1][1]+(p[i][1]-p[i-1][1])*f}return p[p.length-1][1]};
+const CALLS={
+ // "arf": sudden start, pitch leaps up then drops, mouth snaps open and shut
+ arf:{len:.17,pitch:[[0,430],[.03,820],[.07,760],[.17,360]],loud:[[0,0],[.008,1],[.06,.85],[.12,.3],[.17,0]],mouth:[[0,.15],[.04,1],[.09,.8],[.17,.1]],rasp:.4,breath:.5,shake:.03,tilt:.9},
+ // "aroooo": climbs, settles on a wavering round note, then sinks
+ howl:{len:2.3,pitch:[[0,390],[.16,520],[.24,600],[.6,790],[1.1,810],[1.6,770],[2.3,430]],loud:[[0,0],[.06,.6],[.2,.5],[.5,.85],[1.3,.8],[1.9,.4],[2.3,0]],mouth:[[0,.7],[.2,.9],[.5,.3],[1.5,.22],[2.3,.05]],rasp:.05,breath:.07,shake:.012,tilt:1.5,wave:.016},
+ // small surprised yip that slides down
+ yip:{len:.3,pitch:[[0,900],[.04,1250],[.12,1050],[.3,560]],loud:[[0,0],[.012,.8],[.1,.6],[.3,0]],mouth:[[0,.4],[.05,.8],[.3,.1]],rasp:.12,breath:.15,shake:.02,tilt:1.2}};
+function dogSound(kind,rate,p=1){const c=CALLS[kind],n=Math.ceil(c.len*rate),out=new Float32Array(n+Math.ceil(rate*.22)),T=Math.PI*2;
+ let ph=0,drift=0,aim=0,sub=0,y=[0,0,0,0,0,0],amp=[],F=[];
+ for(let i=0;i<n;i++){const t=i/rate;
+  if(i%64===0){aim=Math.random()*2-1;const m=curve(c.mouth,t);F=[[(420+680*m)*(.7+.3*p),190,1],[(1250+850*m)*(.7+.3*p),300,.55+.3*m],[3300,650,.16+.2*m]]}
+  drift+=(aim-drift)*.004;
+  const f=p*curve(c.pitch,t)*(1+c.shake*drift*3+(c.wave||0)*Math.sin(T*5.4*t)*Math.min(1,t/.7));ph+=T*f/rate;
+  if(i%64===0){amp=[];for(let h=1;h*f<Math.min(9000,rate/2.2);h++){let a=0;for(const[q,w,g]of F)a+=g/(1+((h*f-q)/w)**2);amp.push((a+.03)*Math.pow(h,-c.tilt))}}
+  let v=0;for(let h=0;h<amp.length;h++)v+=amp[h]*Math.sin(ph*(h+1)+h*h*.35);
+  sub=1-c.rasp*(.5+.5*Math.sin(ph*.5))*(.6+.4*drift);v*=sub;
+  // breath: noise through the same mouth shape
+  const w=Math.random()*2-1;for(let k=0;k<2;k++){const[q,b]=F[k],r=Math.exp(-Math.PI*b*1.6/rate),z=w*(1-r)+2*r*Math.cos(T*q/rate)*y[k*2]-r*r*y[k*2+1];y[k*2+1]=y[k*2];y[k*2]=z;v+=z*c.breath*.9}
+  out[i]=Math.tanh(v*1.5)*curve(c.loud,t)}
+ // a few soft reflections, like being outdoors near a wall
+ for(const[s,g]of[[.013,.2],[.029,.13],[.047,.09],[.083,.05]]){const d=s*rate|0;for(let i=out.length-1;i>=d;i--)out[i]+=out[i-d]*g}
+ let top=0;for(const v of out)top=Math.max(top,Math.abs(v));for(let i=0;i<out.length;i++)out[i]*=.8/top;return out}
+/*DOG-END*/
+let calls=null,lastArf=-1;
+function makeCalls(){const mk=(k,p)=>{const d=dogSound(k,ac.sampleRate,p),b=ac.createBuffer(1,d.length,ac.sampleRate);b.getChannelData(0).set(d);return b};
+ calls={arf:[.94,1,1.05,1.1,.98].map(p=>mk('arf',p)),howl:[mk('howl',1)],yip:[mk('yip',1),mk('yip',1.08)]}}
+function say(kind,vol,wait=0){if(!ac)return;if(!calls)makeCalls();const l=calls[kind];let i=Math.random()*l.length|0;if(kind==='arf'){if(i===lastArf)i=(i+1)%l.length;lastArf=i}
+ const o=ac.createBufferSource(),q=ac.createGain();o.buffer=l[i];o.playbackRate.value=.98+Math.random()*.04;q.gain.value=vol;o.connect(q).connect(master);o.start(ac.currentTime+.005+wait)}
+function woof(last){say('arf',.75);if(last)say('arf',.8,.21)}
+function awoo(){say('howl',.75,.03)}
 let putt,nextPutt=0,revs=0,load0=0;
 function makePutt(){const n=ac.sampleRate*.09|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let low=0,ph=0;
  for(let i=0;i<n;i++){const q=i/n;ph+=6.283*(120-65*q)/ac.sampleRate;low+=((Math.random()*2-1)-low)*.09;d[i]=(Math.sin(ph)*.75+low*1.1)*Math.min(1,i/60)*Math.exp(-q*6)*(1-q)}putt=b}
@@ -440,9 +459,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt
   while(acc>=SIM.DT){acc-=SIM.DT;const got=s.got;if(s.dead||s.won)break;
    if(mode==='play'&&s.t*20>=rec.length)rec.push([s.x,s.y,s.a,s.dir,s.wh[0].x,s.wh[0].y,s.wh[1].x,s.wh[1].y].map(v=>+v.toFixed(3)));
    SIM.step(s,L,inp);
-   if(s.got!==got){woof();const k=Math.log2(s.got^got)|0;burst(L.sparks[k][0],L.sparks[k][1],12,'#ffe45e',3)}
+   if(s.got!==got){woof(s.got===(1<<L.sparks.length)-1);const k=Math.log2(s.got^got)|0;burst(L.sparks[k][0],L.sparks[k][1],12,'#ffe45e',3)}
    if(s.hit>4&&mode==='play'){tone(110,50,.12,Math.min(.4,s.hit*.04));const h=s.wh.find(q=>q.on)||s.wh[0];burst(h.x,h.y-.3,5,'#c98a7c',1.5)}
-   if(s.dead){const h=SIM.headAt(s);dead=1.3;burst(h[0],h[1],22,s.dead===2?'#9fe3df':'#f6e4da',3);tone(520,300,.12,.3,'triangle');tone(640,240,.3,.3,'triangle',.14);$("hintText").textContent=s.dead===2?'Splash. Bath time.':'Bonk. Mind your head.'}
+   if(s.dead){const h=SIM.headAt(s);dead=1.3;burst(h[0],h[1],22,s.dead===2?'#9fe3df':'#f6e4da',3);say('yip',.6);$("hintText").textContent=s.dead===2?'Splash. Bath time.':'Bonk. Mind your head.'}
    if(s.won){burst(L.goal[0],L.goal[1],50,'#ffe45e',6);win()}}
   if(dead>0&&(dead-=dt)<=0&&mode==='play')reset(true)}
  engine(dt);
