@@ -19,7 +19,7 @@ Touch buttons appear on phones and tablets.
 
 ## What's in it
 
-- Six levels and 55 random tracks. Many are zigzag descents: curved walls send you back the other way, so you have to turn around
+- Ten levels that get steadily harder, and 53 random tracks. Many are zigzag descents: curved walls send you back the other way, so you have to turn around
 - A different setting for each level: park, desert, seaside, snow, city and night forest
 - A leaderboard for each track, and a ghost of its fastest rider
 - Original art drawn in code on a canvas, engine sound made with Web Audio, and recordings of real dogs
@@ -34,6 +34,6 @@ Everything is in `index.html`. The part between `SIM-START` and `SIM-END` holds 
 
 The dog sounds are recordings from [Freesound](https://freesound.org), trimmed, evened out in volume and raised in pitch:
 
-- Barks: ["dog barking.wav"](https://freesound.org/people/Tomlija/sounds/97392/) and ["dog barking 4 (the cutest brown dog ever)"](https://freesound.org/people/Tomlija/sounds/103076/) by Tomlija, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-- Howl: ["dog howling.wav"](https://freesound.org/people/simcotter/sounds/115357/) by simcotter, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Bark: ["dog barking 4 (the cutest brown dog ever)"](https://freesound.org/people/Tomlija/sounds/103076/) by Tomlija, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shortened and filtered
+- Howl: ["dog howling.wav"](https://freesound.org/people/simcotter/sounds/115357/) by simcotter, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), shortened and filtered
 - Whine: ["Whining Dog"](https://freesound.org/people/Breviceps/sounds/462660/) by Breviceps, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
