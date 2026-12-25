@@ -229,7 +229,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('wobblehound.'+k)
 let g=cg;
 const keys={gas:0,brake:0,left:0,right:0},N=SIM.LEVELS.length;
 // Raise SEASON by one to clear every leaderboard and ghost. Older times are then ignored; names are kept.
-const SEASON=3,TIMES='times.s'+SEASON,SENT='sentGhosts.s'+SEASON,GHOST='ghost.s'+SEASON+'.';
+const SEASON=4,TIMES='times.s'+SEASON,SENT='sentGhosts.s'+SEASON,GHOST='ghost.s'+SEASON+'.';
 let player=store.get('player')||'',local=store.get(TIMES)||[],shared=[],online=false; // times: {n:name,k:track,t:seconds}
 let lv=0,L,s,mode='menu',acc=0,last=0,dead=0,cam={x:0,y:0,z:40},look=0,bits=[],rec=[],ghost=null,face=1,W=0,H=0,clock=0,muted=store.get('muted')===true;
 const fmt=t=>t.toFixed(2);
