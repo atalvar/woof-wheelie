@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Woof Wheelie</title>
-<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Ten levels, tricky from the start and steadily harder, many of them zigzag descents where curved walls send you back and you must turn around, plus random tracks, in settings from a sunset park to a night forest. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard, or for phones held sideways with touch buttons.">
+<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Thirty levels, tricky from the start and steadily harder: zigzag descents where you must turn around, tunnels, floating platforms, bubble hurdles and headwinds, plus random tracks, in settings from a sunset park to a night forest. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard, or for phones held sideways with touch buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -56,13 +56,13 @@ header[hidden],#list[hidden],#top[hidden],#extra[hidden]{display:none}
 header,header #stat{flex-wrap:nowrap}header #stat{flex:0 1 auto;gap:14px}#tools button{width:44px;padding:0;display:grid;place-items:center;background:#fff1dcf0}#tools svg{width:22px;height:22px;fill:var(--plum)}
 #panel{width:min(360px,calc(100vw - 32px))}h1{font-size:40px}#panel p{margin-bottom:16px}
 #acts button{flex:1 1 40%}#acts button:first-child{flex:1 1 100%;min-height:56px;font-size:20px}
-#list{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#list button{text-align:center;padding:0;font-size:17px}
+#list{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#list button{text-align:center;padding:0;font-size:16px;min-height:40px}#list .done:not([aria-current=true]){background:#cfe0a4}
 #src:empty{display:none}#panel #src{margin:4px 0 0}#extra{margin-top:8px}#rename{background:#f7d3b4;margin-bottom:12px}
 #hint{top:68px;transition:opacity .4s}#hint.gone{opacity:0}
 @media(max-width:600px){#hint{top:68px}h1{font-size:34px}}
 header{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));padding-top:calc(12px + env(safe-area-inset-top))}
 @media(max-height:500px) and (orientation:landscape){#panel{width:min(680px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));left:calc(16px + env(safe-area-inset-left));padding:14px 20px}h1{font-size:28px;margin-bottom:2px}#panel p{margin-bottom:8px}
-#more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start}#acts,#list{grid-column:1;margin-bottom:8px}#top{grid-column:2;grid-row:1/span 2}#extra{grid-column:1/-1;margin-top:0}#acts button:first-child{min-height:48px}
+#more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start}#acts{grid-column:1;margin-bottom:8px}#top{grid-column:2;grid-row:1}#list{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(10,minmax(0,1fr));margin:6px 0}#extra{grid-column:1/-1;margin-top:0}#acts button:first-child{min-height:48px}
 #panel:has(#top[hidden]){width:min(360px,calc(100vw - 32px))}#panel:has(#top[hidden]) #more:not([hidden]){display:block}
 #hint{top:12px;left:235px;right:125px;font-size:14px;line-height:1.3}}
 #panel #credit{font-size:13px;margin:14px 0 0}#credit a{color:inherit}
@@ -97,18 +97,38 @@ const DT=1/480,G=10,R=.4,MC=5,IC=2.6,MW=.6,IW=.048,HEAD=[-.08,.86],HR=.2,AX=.85,
 // In order of measured difficulty: how often small mistakes on a winning ride end in a crash.
 const LEVELS=[
 {"name":"Splash","hint":"Hold Up to go, Down to brake. Water and bubbles end the run.","key":"r206","seed":206,"d":0.6},
+{"name":"Warm-up","hint":"A bit of everything. Take it steady.","key":"r2032","seed":2032,"d":0.3},
 {"name":"Zigzag","hint":"The curve sends you back, so press Space to turn around.","key":"r1004","seed":1004,"d":0.33},
+{"name":"Obstacle course","hint":"Steps, platforms and a strong wind. Slow and level wins.","key":"r2017","seed":2017,"d":0.3},
 {"name":"Upstairs","hint":"Ride right, float up, then press Space and ride back along the top.","ground":[[-6,26],[-5,0],[8,0],[11,1.8],[14,0.2],[18,2.2],[21,0.3],[24,0.3],[24.3,-0.5],[29,-0.5],[33,1.6],[37,-0.2],[42,0],[56,0],[57,26]],"islands":[[[5,8],[10,8.6],[15,8.4],[18,9.7],[21,8.5],[25,8.7],[28,10],[31,8.8],[35,9],[41,9.2],[41,8],[34,7.4],[20,7.1],[7,7.2]]],"wind":[[44,-1,54,13,0,14],[41,10,54,17,-5,0]],"water":[[27,3.6,0,{"ay":1.9,"w":1.3}]],"start":1,"goal":[10.5,9.7,1],"sparks":[[14,0.8],[21,0.8],[33,0.8],[49,6.5,1],[35,9.9,1],[21.5,9.4,1]],"key":"4"},
+{"name":"Low ceiling","hint":"No wheelies under the roof.","key":"r2028","seed":2028,"d":0.5},
 {"name":"Rough ground","hint":"Slow down before each drop, then turn around.","key":"z1011","seed":1011,"d":0.33},
+{"name":"Hurdles","hint":"Take the ramp with speed to clear the bubble.","key":"r2013","seed":2013,"d":0.7},
+{"name":"Paw over paw","hint":"Two bubbles on the way. Brake and wait for a gap.","key":"r215","seed":215,"d":0.75},
+{"name":"Three floors down","hint":"Three drops, three turns.","key":"r1034","seed":1034,"d":0.66},
+{"name":"Stairs and scares","hint":"Climb the steps gently and mind the roof.","key":"r2038","seed":2038,"d":0.5},
+{"name":"Soap opera","hint":"Bubbles and jumps. Pick your moment.","key":"r216","seed":216,"d":0.75},
+{"name":"Long walk","hint":"A long course. No need to rush it.","key":"r2005","seed":2005,"d":1.1},
 {"name":"Stepping out","hint":"A long ride over gaps and steps. Lean to land level.","key":"r218","seed":218,"d":0.75},
+{"name":"Headwind","hint":"Keep the gas on when the wind pushes back.","key":"r2010","seed":2010,"d":1.1},
 {"name":"Bad idea","hint":"Three drops, three turns. Mind your head.","key":"z1050","seed":1050,"d":0.66},
+{"name":"Stepping stones","hint":"Land the platforms flat, then go again.","key":"r2019","seed":2019,"d":0.9},
+{"name":"Bubble bath","hint":"Three drops and three bubbles.","key":"r1018","seed":1018,"d":0.66},
+{"name":"Muddy paws","hint":"Stay loose over the bumps.","key":"r2020","seed":2020,"d":1.1},
 {"name":"About turn","hint":"Three drops with bubbles between them. Watch, then go.","key":"r1008","seed":1008,"d":0.66},
+{"name":"Valley run","hint":"Speed on the way down gets you up the other side.","key":"r2030","seed":2030,"d":1.1},
+{"name":"Sunday stroll","hint":"It is not a stroll.","key":"r14","seed":14,"d":1},
+{"name":"Storm dog","hint":"Small mistakes grow fast here. Stay level.","key":"r2008","seed":2008,"d":0.7},
 {"name":"Off the lead","hint":"Big jumps and deep drops. Keep something in reserve.","key":"r4","seed":4,"d":1},
+{"name":"Marathon","hint":"The longest obstacle course so far.","key":"r2114","seed":2114,"d":1.3},
+{"name":"Basement","hint":"Three rough drops. Brake before each edge.","key":"r1005","seed":1005,"d":0.66},
+{"name":"Best in show","hint":"Every trick you know, one after another.","key":"r2121","seed":2121,"d":1.5},
 {"name":"Downhill dash","hint":"Four drops, bubbles on the way. Stay in control.","key":"r1006","seed":1006,"d":1},
+{"name":"Dog tired","hint":"Nearly home. Keep your balance.","key":"r2107","seed":2107,"d":1.3},
 {"name":"Long way home","hint":"Four drops to the kennel. Take your time.","key":"z1012","seed":1012,"d":1}
 ];
 // Seeds and difficulty for random tracks. Every one has been finished by an automatic rider, in the browser too.
-const POOL=[[18,0.85],[6,0.5],[16,0.5],[1,0.5],[12,0.7],[7,0.7],[17,0.7],[209,0.6],[201,0.6],[204,0.6],[203,0.6],[213,0.75],[202,0.6],[212,0.75],[207,0.6],[217,0.75],[216,0.75],[208,0.6],[205,0.6],[215,0.75],[5,0.3],[11,0.5],[13,0.85],[1001,0.33],[1002,0.66],[1005,0.66],[1013,0],[1021,0.66],[1018,0.66],[1039,0],[1009,1],[1014,0.33],[1017,0.33],[1019,1],[1047,0.66],[1020,0.33],[1034,0.66],[1040,0.66],[1048,0],[1071,0],[1053,0.66],[1030,0.33],[1025,1],[1079,0.66],[1056,0.66],[1077,0],[1052,0.33],[1041,1],[2,0.7],[14,1],[1026,0]];
+const POOL=[[18,0.85],[6,0.5],[16,0.5],[1,0.5],[12,0.7],[7,0.7],[17,0.7],[209,0.6],[201,0.6],[204,0.6],[203,0.6],[213,0.75],[202,0.6],[212,0.75],[207,0.6],[217,0.75],[208,0.6],[205,0.6],[5,0.3],[11,0.5],[13,0.85],[1001,0.33],[1002,0.66],[1013,0],[1021,0.66],[1039,0],[1009,1],[1014,0.33],[1017,0.33],[1019,1],[1047,0.66],[1020,0.33],[1040,0.66],[1048,0],[1071,0],[1053,0.66],[1030,0.33],[1025,1],[1079,0.66],[1056,0.66],[1077,0],[1052,0.33],[1041,1],[2,0.7],[1026,0],[2000,0.1],[2006,0.3],[2001,0.3],[2007,0.5],[2002,0.5],[2003,0.7],[2004,0.9],[2011,0.1],[2009,0.9],[2014,0.9],[2015,1.1],[2012,0.5],[2016,0.1],[2022,0.3],[2023,0.5],[2021,0.1],[2018,0.7],[2031,0.1],[2027,0.3],[2026,0.1],[2029,0.7],[2025,1.1],[2039,0.7],[2037,0.3],[2035,0.9],[2034,0.7],[2040,0.9],[2033,0.5],[2036,0.1],[2047,0.1],[2042,0.3],[2048,0.5],[2043,0.5],[2041,1.1],[2100,1.3],[2105,1.3],[2109,1.3],[2110,1.5],[2117,1.5]];
 // Builds a track from a seed. d is difficulty, 0 to 1. The same seed always gives the same track.
 function gen(seed,d){
  let q=seed*2654435761>>>0;const r=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R2=(a,b)=>a+(b-a)*r();
@@ -127,6 +147,25 @@ function gen(seed,d){
  for(let i=0;i<n;i++){if(!bag.length)bag=names.slice();const k=bag.splice(r()*bag.length|0,1)[0];parts[k]();if(r()<.4+d*.3)go(R2(2,4),R2(-.7,.7))}
  go(4,0);const goal=x+3;go(9,0);ground.push([x+1,y+14]);
  return{ground,sparks,water,pools,wind,start:1,goal}}
+// Obstacle track: tunnels, floating platforms, bubble hurdles, valleys, headwind, stairs and whoops.
+function obstacles(seed,d){
+ let q=seed*2654435761>>>0;const r=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R2=(a,b)=>a+(b-a)*r();
+ let x=7,y=0;const ground=[[-6,16],[-5,0],[7,0]],sparks=[],water=[],pools=[],wind=[],islands=[];
+ const go=(dx,dy)=>{x+=dx;y+=dy;ground.push([x,y])},bone=(ox=0,h=.8)=>sparks.push([x+ox,h]);
+ const parts={
+  whoops(){const n=4+(r()*3|0),h=R2(.5,.65+d*.3);for(let i=0;i<n;i++){go(R2(1.5,1.8),h);if(i===2)bone();go(R2(1.5,1.8),-h)}go(2,0)},
+  hurdle(){go(R2(4,5),R2(1.4,1.8+d*.3));go(.9,.15);const top=y;go(.3,-R2(1.3,1.6));const bx=x+R2(1.4,1.8);water.push([bx,y+.55,1]);sparks.push([bx,top+R2(1.3,1.8),1]);go(4+d,0);go(3,0)},
+  tunnel(){go(3,0);const L=R2(9,11+d*4),c=y+R2(3.1,3.4)-d*.35,x0=x;islands.push([[x0+.5,c+.3],[x0+1.5,c],[x0+L-1.5,c],[x0+L-.5,c+.3],[x0+L-1,c+1.8],[x0+1,c+1.8]]);const n=3,h=R2(.2,.3+d*.2);for(let i=0;i<n;i++){go(L/n/2,h);if(i===1)bone(0,.7);go(L/n/2,-h)}go(3,0)},
+  valley(){const h=R2(3,3.6+d*1.4);go(1.5,0);go(R2(4.5,5.5),-h);go(2,0);bone();go(2,0);go(R2(5,6),h*R2(.75,.95));go(3,.1)},
+  down(){const n=3+(r()*3|0);go(2,0);for(let i=0;i<n;i++){go(.25,-R2(.5,.7+d*.4));go(R2(1.9,2.6),0)}bone();go(3,0)},
+  up(){const n=3+(r()*2|0);go(3,0);for(let i=0;i<n;i++){go(.3,R2(.35,.45+d*.2));go(R2(2.2,3),0)}bone();go(3,0)},
+  gale(){go(2,0);const L=R2(10,13+d*4),x0=x,y0=y;go(L*.3,R2(.6,1));go(L*.25,-R2(.3,.7));bone();go(L*.45,R2(.6,1.2+d*.6));wind.push([x0,y0-1.5,x-.5,y0+6,-R2(2,2.6+d*1.6),0]);go(3,0)},
+  platforms(){go(3,.7);go(1.2,.25);const n=1+(r()<d*.7?1:0),x0=x,y0=y,g=()=>R2(3,3.6+d*.9);let u=x,v=y;for(let i=0;i<n;i++){u+=g();v-=R2(.2,.7);const w=R2(4.5,5.5);islands.push([[u,v-.15],[u+.5,v],[u+w-.8,v+.1],[u+w,v+.2],[u+w-.4,v-.8],[u+.6,v-.8]]);sparks.push([u+w/2,v+.85,1]);u+=w}
+   u+=g();v-=R2(.2,.6);ground.push([x0+.2,y0-6],[u-.2,y0-6]);pools.push([x0-.3,u+.3,y0-4]);x=u;y=v;ground.push([x,y]);go(4,-.2)}};
+ const names=Object.keys(parts);let bag=[];const n=4+Math.round(d*5);
+ for(let i=0;i<n;i++){if(!bag.length)bag=names.slice();parts[bag.splice(r()*bag.length|0,1)[0]]();if(r()<.35)go(R2(2,4),R2(-.6,.6))}
+ go(4,0);const goal=x+3;go(9,0);ground.push([x+1,y+16]);
+ return{ground,sparks,water,pools,wind,islands,start:1,goal}}
 // Zigzag track: stacked decks joined by curved walls, so every drop sends you back the other way.
 // Even decks run right from the left wall, odd decks run left from the right wall; the last is the floor.
 function zigzag(seed,d){
@@ -159,7 +198,7 @@ function round(pts,closed){
 // Ground is filed in 2 m squares, so only nearby pieces are checked.
 const cell=(cx,cy)=>cx*4096+cy;
 function build(d){
- if(d.seed)d={...d,...(d.seed>=1000?zigzag:gen)(d.seed,d.d)};
+ if(d.seed)d={...d,...(d.seed>=2000?obstacles:d.seed>=1000?zigzag:gen)(d.seed,d.d)};
  const ground=round(d.ground),islands=(d.islands||[]).map(p=>round(p,true)),cells=new Map();
  const add=(a,b)=>{const s=[a[0],a[1],b[0]-a[0],b[1]-a[1]];s.push(s[2]*s[2]+s[3]*s[3]);
   const lo=Math.floor((Math.min(a[0],b[0])-.6)/2),hi=Math.floor((Math.max(a[0],b[0])+.6)/2);
@@ -282,7 +321,7 @@ function record(k,t){k=keyOf(k);const o=local.find(r=>r.k===k&&same(r.n,player))
 let db0=null,uid=null,gface=1,turned=false,back=0,doc=null,busy=false,again=false,canWrite=true,mineLoaded=false;
 // ---- public leaderboard, used wherever the game is not running on claude.ai ----
 // The key is Supabase's publishable one: it can read the board and send a ride for checking, nothing else.
-const web=!window.claude?.use,WEB='https://gmtaztqsztwohcllvcaw.supabase.co/rest/v1/',WEBKEY='sb_publishable_45J5-MepE6vVBirSQbIk6Q_jLhwuEOz';
+const web=(!window.claude?.use&&!/claude/i.test(location.hostname)),WEB='https://gmtaztqsztwohcllvcaw.supabase.co/rest/v1/',WEBKEY='sb_publishable_45J5-MepE6vVBirSQbIk6Q_jLhwuEOz';
 // Copies running on a developer's own computer use a separate season, so test rides stay off the real board.
 const WEBSEASON=/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?900+SEASON:SEASON,WEBSENT='webSent.s'+WEBSEASON;
 let rider0=store.get('rider'),syncing=false,resync=false;
@@ -313,7 +352,7 @@ function showBoard(){if($('panel').hidden)return;const rows=board(lv);$('btitle'
  const top=rows.slice(0,3).map(li),i=rows.findIndex(r=>r.id==='me'&&same(r.n,player));if(i>2)top.push(li(rows[i],i));
  if(!top.length){const e=document.createElement('li');e.textContent='No times yet. Set the first one.';top.push(e)}
  $('board').replaceChildren(...top);$('src').textContent=online&&canWrite?'':web?'Leaderboard offline. Your times are kept here and sent later.':'Your times stay in this browser.'}
-function showList(){$('list').replaceChildren(...SIM.LEVELS.map((d,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=d.name;b.setAttribute('aria-label','Level '+(k+1)+', '+d.name);b.setAttribute('aria-current',k===lv);b.onclick=()=>{sound();load(k);menu()};return b}))}
+function showList(){$('list').replaceChildren(...SIM.LEVELS.map((d,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=d.name;const fin=!!mine(k);if(fin)b.className='done';b.setAttribute('aria-label','Level '+(k+1)+', '+d.name+(fin?', finished':''));b.setAttribute('aria-current',k===lv);b.onclick=()=>{sound();load(k);menu()};return b}))}
 
 // ---- ghost of the fastest rider ----
 // A ghost is {n:name,t:seconds,r:[[x,y,angle,dir,wheel1x,wheel1y,wheel2x,wheel2y],...]}, 20 samples a second.
@@ -539,7 +578,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt
  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.97;b.vy-=1.5*dt;b.l-=dt*1.1}bits=bits.filter(b=>b.l>0);
  face+=(s.dir-face)*Math.min(1,dt*14);const e=Math.min(1,dt*5);look+=(Math.max(-3,Math.min(3,s.vx*.3))-look)*Math.min(1,dt*2);cam.x+=(s.x+look-cam.x)*e*1.6;cam.y+=(s.y+.8-cam.y)*e;
  if(mode==='play'){back=s.vx*s.dir<-1.2?back+dt:Math.max(0,back-dt);hud();if(touchy)showPads()}draw();requestAnimationFrame(frame)}
-function start(d){const k=d?.lv;load(typeof k==='string'&&SIM.POOL.some(p=>'r'+p[0]===k)?k:Math.min(N-1,Math.max(0,k|0)));
+function start(d){const next=SIM.LEVELS.findIndex((_,i)=>!mine(i)),k=d?.lv??Math.max(0,next); // open on the first unfinished level
+ load(typeof k==='string'&&SIM.POOL.some(p=>'r'+p[0]===k)?k:Math.min(N-1,Math.max(0,k|0)));
  if(player&&(!web||store.get('publicOk')===true))menu();else askName();if(d?.typed){askName();$('player').value=d.typed}requestAnimationFrame(frame);connect()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,typed:$('who').hidden?'':$('player').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
