@@ -15,7 +15,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 | R | Restart |
 | Esc / P | Pause |
 
-Touch buttons appear on phones and tablets.
+On a phone, hold it sideways: touch the right side to go and the left side to brake, tilt the phone to lean, and tap **Turn** to turn around. Lean buttons appear if the phone does not share its tilt, or if you choose them under "Name and controls".
 
 ## What's in it
 
