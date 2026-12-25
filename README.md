@@ -20,7 +20,8 @@ Touch buttons appear on phones and tablets.
 ## What's in it
 
 - Six levels and 23 random tracks, all built from irregular terrain
-- A leaderboard for each track, and a ghost of your best run
+- A different setting for each level: park, desert, seaside, snow, city and night forest
+- A leaderboard for each track, and a ghost of its fastest rider
 - Original art drawn in code on a canvas, and sound made with Web Audio
 
 Opened from this repository, the game keeps times in your own browser. The shared leaderboard works only in the version hosted on claude.ai.
