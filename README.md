@@ -24,7 +24,7 @@ On a phone, hold it sideways: touch the right side to go and the left side to br
 - A leaderboard for each track, and a ghost of its fastest rider
 - Original art drawn in code on a canvas, engine sound made with Web Audio, and recordings of real dogs
 
-Opened from this repository, the game keeps times in your own browser. The shared leaderboard works only in the version hosted on claude.ai.
+Names, times and ghosts are public: everyone who plays sees the same leaderboard. It is stored in a Supabase database, set up with `supabase-setup.sql`. If the database cannot be reached, times are kept in your browser and sent later. The version hosted on claude.ai has its own separate leaderboard.
 
 ## How the code is laid out
 

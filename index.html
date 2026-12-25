@@ -280,9 +280,29 @@ const mine=k=>local.find(r=>r.k===keyOf(k)&&same(r.n,player))?.t;
 function board(k){k=keyOf(k);const m=new Map();for(const r of[...local.map(r=>({...r,id:'me'})),...shared]){if(r.k!==k)continue;const id=r.id+'/'+r.n.toLowerCase(),o=m.get(id);if(!o||r.t<o.t)m.set(id,r)}return[...m.values()].sort((a,b)=>a.t-b.t)}
 function record(k,t){k=keyOf(k);const o=local.find(r=>r.k===k&&same(r.n,player));if(o){if(t>=o.t)return;o.t=t;o.n=player}else local.push({n:player,k,t});store.set(TIMES,local);push()}
 let db0=null,uid=null,gface=1,turned=false,back=0,doc=null,busy=false,again=false,canWrite=true,mineLoaded=false;
-async function push(){if(!doc||!mineLoaded||!canWrite)return;if(busy){again=true;return}busy=true;
+// ---- public leaderboard, used wherever the game is not running on claude.ai ----
+// The key is Supabase's publishable one: it can read the board and send a ride for checking, nothing else.
+const web=!window.claude?.use,WEB='https://gmtaztqsztwohcllvcaw.supabase.co/rest/v1/',WEBKEY='sb_publishable_45J5-MepE6vVBirSQbIk6Q_jLhwuEOz';
+// Copies running on a developer's own computer use a separate season, so test rides stay off the real board.
+const WEBSEASON=/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?900+SEASON:SEASON,WEBSENT='webSent.s'+WEBSEASON;
+let rider0=store.get('rider'),syncing=false,resync=false;
+if(web&&!rider0)store.set('rider',rider0=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+async function call(path,body){const r=await fetch(WEB+path,{method:body?'POST':'GET',headers:{apikey:WEBKEY,...(body&&{'content-type':'application/json'})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout?.(9000)});if(!r.ok)throw Object.assign(Error('board'),{status:r.status});return r.json()}
+async function refresh(k=keyOf(lv)){if(!web)return;try{const rows=await call('rides?select=id,name,t&season=eq.'+WEBSEASON+'&track=eq.'+k+'&order=t.asc,id.asc&limit=100'),sent=store.get(WEBSENT)||{};
+  // my own rides are already in the local list
+  const own=r=>Object.values(sent).some(o=>o.id===r.id)||local.some(o=>o.k===k&&same(o.n,r.n)&&Math.abs(o.t-r.t)<.0005&&sent[k+'/'+o.n.toLowerCase()]);
+  let changed=false;for(const o of local){const q=sent[k+'/'+o.n.toLowerCase()],r=o.k===k&&q&&!q.id&&rows.find(r=>same(r.name,o.n)&&Math.abs(r.t-q.t)<.0005);if(r){q.id=r.id;changed=true}}if(changed)store.set(WEBSENT,sent);
+  shared=shared.filter(r=>r.k!==k).concat(rows.map(r=>({id:r.id,n:String(r.name).slice(0,16),k,t:Number(r.t)})).filter(r=>good(r)&&!own(r)));online=true;
+  if(k===keyOf(lv)&&(mode!=='play'||s.t<.3))pickGhost()}catch{online=false}showBoard()}
+// Send this player's best rides that the board has not had yet. Rides that fail to arrive are sent next time.
+async function sync(){if(!web||!player||store.get('publicOk')!==true)return;if(syncing){resync=true;return}syncing=true;
+ try{for(const o of local.filter(o=>same(o.n,player))){const sent=store.get(WEBSENT)||{},tag=o.k+'/'+o.n.toLowerCase(),r=myGhost(o.n,o.k);if(sent[tag]?.t<=o.t||!goodRide(r)||Math.abs((r.length-1)/20-o.t)>=.2)continue;
+   try{await call('rpc/submit_ride',{p_player:rider0,p_name:o.n,p_track:o.k,p_season:WEBSEASON,p_t:o.t,p_ghost:r})}catch(e){if(e.status!==400)throw e}
+   sent[tag]={t:o.t,id:sent[tag]?.id};store.set(WEBSENT,sent);if(o.k===keyOf(lv))await refresh(o.k)}}catch{online=false;showBoard()}
+ syncing=false;if(resync){resync=false;sync()}}
+async function push(){if(web)return sync();if(!doc||!mineLoaded||!canWrite)return;if(busy){again=true;return}busy=true;
  try{await doc.set({season:SEASON,rows:local.slice(-400).map(({n,k,t})=>({n,k,t}))})}catch{canWrite=false}busy=false;if(again){again=false;push()}showBoard()}
-async function connect(){try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;doc=db.doc('times/'+id);db0=db;uid=id;
+async function connect(){if(web){sync();return}try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;doc=db.doc('times/'+id);db0=db;uid=id;
  db.collection('times').onSnapshot(q=>{shared=[];let own=null;for(const d of q.docs){const v=d.data(),rows=v?.rows;if(v?.season!==SEASON||!Array.isArray(rows))continue;for(const r of rows)if(good(r)){const e={n:r.n.slice(0,16),k:r.k,t:r.t,id:d.id===id?'me':d.id};shared.push(e);if(d.id===id)(own??=[]).push(e)}}
   online=true;if(!q.metadata?.fromCache&&!mineLoaded){mineLoaded=true;let ahead=false;
    for(const r of own||[]){const o=local.find(x=>x.k===r.k&&same(x.n,r.n));if(!o)local.push({n:r.n,k:r.k,t:r.t});else if(r.t<o.t)o.t=r.t}
@@ -292,20 +312,20 @@ function showBoard(){if($('panel').hidden)return;const rows=board(lv);$('btitle'
  const li=(r,i)=>{const e=document.createElement('li'),b=document.createElement('b'),n=document.createElement('span'),t=document.createElement('em');b.textContent=i+1;n.textContent=r.n;t.textContent=fmt(r.t)+' s';e.append(b,n,t);if(r.id==='me'&&same(r.n,player))e.className='me';return e};
  const top=rows.slice(0,3).map(li),i=rows.findIndex(r=>r.id==='me'&&same(r.n,player));if(i>2)top.push(li(rows[i],i));
  if(!top.length){const e=document.createElement('li');e.textContent='No times yet. Set the first one.';top.push(e)}
- $('board').replaceChildren(...top);$('src').textContent=online&&canWrite?'':'Your times stay in this browser.'}
+ $('board').replaceChildren(...top);$('src').textContent=online&&canWrite?'':web?'Leaderboard offline. Your times are kept here and sent later.':'Your times stay in this browser.'}
 function showList(){$('list').replaceChildren(...SIM.LEVELS.map((d,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=d.name;b.setAttribute('aria-label','Level '+(k+1)+', '+d.name);b.setAttribute('aria-current',k===lv);b.onclick=()=>{sound();load(k);menu()};return b}))}
 
 // ---- ghost of the fastest rider ----
 // A ghost is {n:name,t:seconds,r:[[x,y,angle,dir,wheel1x,wheel1y,wheel2x,wheel2y],...]}, 20 samples a second.
 const shelf=new Map(),myGhost=(n,k)=>store.get(GHOST+n.toLowerCase()+'.'+k);
 const goodRide=r=>Array.isArray(r)&&r.length>3&&r.length<6000&&r.every(q=>Array.isArray(q)&&q.length===8&&q.every(Number.isFinite));
-async function sharedGhost(id,k){const key=id+'/'+k,o=shelf.get(key);if(o)return o;
- const p=(async()=>{try{const q=await db0.doc('ghosts/'+id+'/tracks/'+k).get();const d=q.exists&&q.data();if(!d||!Number.isFinite(d.t)||typeof d.n!=='string')return null;const r=JSON.parse(d.r);return goodRide(r)?{n:d.n.slice(0,16),t:d.t,r}:null}catch{return null}})();
+async function sharedGhost(id,k,t){const key=id+'/'+k+(web?'/'+t:''),o=shelf.get(key);if(o)return o;
+ const p=(async()=>{try{if(web){const d=(await call('rides?select=name,t,ghost&id=eq.'+id))[0];return d&&goodRide(d.ghost)?{n:String(d.name).slice(0,16),t:Number(d.t),r:d.ghost}:null}const q=await db0.doc('ghosts/'+id+'/tracks/'+k).get();const d=q.exists&&q.data();if(!d||!Number.isFinite(d.t)||typeof d.n!=='string')return null;const r=JSON.parse(d.r);return goodRide(r)?{n:d.n.slice(0,16),t:d.t,r}:null}catch{return null}})();
  shelf.set(key,p);const v=await p;if(!v)shelf.delete(key);return v}
 let pick=0;
 async function pickGhost(){const me=++pick,k=keyOf(lv),rows=board(k).slice(0,8);
  for(const r of rows){let v=null;if(r.id==='me'){const q=myGhost(r.n,k);if(goodRide(q)&&Math.abs((q.length-1)/20-r.t)<.2)v={n:r.n,t:r.t,r:q}}
-  if(!v&&db0&&(r.id!=='me'||uid)){const q=await sharedGhost(r.id==='me'?uid:r.id,k);if(q&&same(q.n,r.n)&&Math.abs(q.t-r.t)<.02)v=q}
+  if(!v&&(web?r.id!=='me':db0&&(r.id!=='me'||uid))){const q=await sharedGhost(r.id==='me'?uid:r.id,k,r.t);if(q&&same(q.n,r.n)&&Math.abs(q.t-r.t)<.02)v=q}
   if(me!==pick)return;if(v){ghost=v;return}}
  ghost=null}
 // Share my fastest ride on each track, one write at a time.
@@ -327,11 +347,11 @@ function drawGhost(d){const b=ghostPose(s.t),z=d*cam.z,n=Math.ceil(5*z);if(gc.wi
 // ---- flow ----
 const isRandom=()=>typeof lv==='string';
 function randomTrack(){let p;do p=SIM.POOL[Math.random()*SIM.POOL.length|0];while('r'+p[0]===lv);load('r'+p[0]);play()}
-function askName(){mode='menu';$('ttl').textContent='Woof Wheelie';$('msg').textContent='Who is riding? Your name goes on the leaderboard for each track.';$('who').hidden=false;$('more').hidden=true;$('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;document.querySelector('header').hidden=true;$('player').value=player;$('player').focus({preventScroll:true})}
-$('who').onsubmit=e=>{e.preventDefault();const v=$('player').value.trim().replace(/\s+/g,' ').slice(0,16);if(!v){$('msg').textContent='Type a name to start.';$('player').focus();return}player=v;store.set('player',v);sound();load(lv);menu()};
+function askName(){mode='menu';$('ttl').textContent='Woof Wheelie';$('msg').textContent=web?'Who is riding? Everyone can see your name, times and ghost on the leaderboard, so a nickname is fine.':'Who is riding? Your name goes on the leaderboard for each track.';$('who').hidden=false;$('more').hidden=true;$('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;document.querySelector('header').hidden=true;$('player').value=player;$('player').focus({preventScroll:true})}
+$('who').onsubmit=e=>{e.preventDefault();const v=$('player').value.trim().replace(/\s+/g,' ').slice(0,16);if(!v){$('msg').textContent='Type a name to start.';$('player').focus();return}player=v;store.set('player',v);if(web)store.set('publicOk',true);sound();load(lv);menu();sync()};
 function menu(){mode='menu';panel('Woof Wheelie','Collect every bone, then ride home.',[['Ride',()=>{reset(true);play()}],['Random track',randomTrack]],['list','top','extra'])}
 $('rename').onclick=()=>askName();
-function load(n){lv=n;const p=typeof n==='string'&&SIM.POOL.find(q=>'r'+q[0]===n);L=SIM.build(p?{name:'Track '+p[0],hint:'Random track. Expect anything.',seed:p[0],d:p[1]}:SIM.LEVELS[n]);ghost=null;decorate();reset(true)}
+function load(n){lv=n;const p=typeof n==='string'&&SIM.POOL.find(q=>'r'+q[0]===n);L=SIM.build(p?{name:'Track '+p[0],hint:'Random track. Expect anything.',seed:p[0],d:p[1]}:SIM.LEVELS[n]);ghost=null;decorate();reset(true);refresh()}
 function decorate(){const G=L.ground,a=G[0][0],z=G[G.length-1][0],tops=x=>{const o=[];for(let i=1;i<G.length;i++){const p=G[i-1],q=G[i];if(q[0]>p[0]&&x>=p[0]&&x<q[0])o.push([p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]),Math.abs((q[1]-p[1])/(q[0]-p[0]))])}return o};
  L.tufts=[];L.stones=[];for(let x=Math.ceil(a+2);x<z-2;x+=.5)tops(x).forEach(([y,k],i)=>{if(k<1&&rnd(x*7+i*31)>=.5)L.tufts.push([x,y])});
  for(let x=Math.ceil(a+3);x<z-3;x++)if(rnd(x)>=.45){const y=[x-1,x,x+1].flatMap(tops).map(q=>q[0]);if(y.length)L.stones.push([x,Math.min(...y)-1.1-rnd(x+9)*3])}}
@@ -520,7 +540,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt
  face+=(s.dir-face)*Math.min(1,dt*14);const e=Math.min(1,dt*5);look+=(Math.max(-3,Math.min(3,s.vx*.3))-look)*Math.min(1,dt*2);cam.x+=(s.x+look-cam.x)*e*1.6;cam.y+=(s.y+.8-cam.y)*e;
  if(mode==='play'){back=s.vx*s.dir<-1.2?back+dt:Math.max(0,back-dt);hud();if(touchy)showPads()}draw();requestAnimationFrame(frame)}
 function start(d){const k=d?.lv;load(typeof k==='string'&&SIM.POOL.some(p=>'r'+p[0]===k)?k:Math.min(N-1,Math.max(0,k|0)));
- if(player)menu();else askName();if(d?.typed){askName();$('player').value=d.typed}requestAnimationFrame(frame);connect()}
+ if(player&&(!web||store.get('publicOk')===true))menu();else askName();if(d?.typed){askName();$('player').value=d.typed}requestAnimationFrame(frame);connect()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,typed:$('who').hidden?'':$('player').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
