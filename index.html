@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Woof Wheelie</title>
-<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Ten levels, tricky from the start and steadily harder, many of them zigzag descents where curved walls send you back and you must turn around, plus random tracks, in settings from a sunset park to a night forest. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard, or for phones held sideways with touch and tilt.">
+<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Ten levels, tricky from the start and steadily harder, many of them zigzag descents where curved walls send you back and you must turn around, plus random tracks, in settings from a sunset park to a night forest. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard, or for phones held sideways with touch buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -34,14 +34,14 @@ p{margin:0 0 14px}
 #list small{display:block;font-size:13px;font-weight:600}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:15px}
 dt{font-weight:800}dd{margin:0}
-header{z-index:2}#panel{z-index:3}dl[hidden],#leanBy[hidden],#leans[hidden]{display:none}
+header{z-index:2}#panel{z-index:3}dl[hidden]{display:none}
 #pads{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;-webkit-touch-callout:none}
 #pads button{touch-action:none;outline:0;box-shadow:none}
 #pads .zone{background:none;border-radius:0;padding:0 calc(18px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));display:flex;align-items:end}
 #pads .zone:last-of-type{justify-content:end}
 #pads .zone span{background:#fff1dcb8;border-radius:16px;padding:14px 20px;font-size:17px}#pads .zone.on span{background:var(--flame)}
 #thumb{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(82px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:start}
-#leans{display:flex;gap:10px}#thumb button{min-width:66px;min-height:58px;background:#fff1dce0}#thumb button.on{background:var(--flame)}#thumb svg{width:26px;height:26px;fill:var(--plum);display:block;margin:auto}
+#leans{display:flex;gap:10px}#thumb button{min-width:66px;min-height:58px;background:#fff1dce0}#thumb button.on{background:var(--flame)}#leans button{min-width:78px;min-height:66px}#thumb svg{width:32px;height:32px;fill:var(--plum);display:block;margin:auto}
 @media(max-width:600px){#panel{left:16px;padding:18px}h1{font-size:36px}header{gap:4px 12px;padding:10px 12px}#hint{top:122px;font-size:15px}#stat{flex:1 1 100%}#tools button{padding:8px 11px}}
 #stat{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;background:#fff1dcf0;border-radius:12px;padding:7px 14px;min-height:44px}#hint span{display:inline-block;background:#fff1dcf0;border-radius:12px;padding:6px 14px}
 #who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#who[hidden],#more[hidden]{display:none}
@@ -61,7 +61,6 @@ header,header #stat{flex-wrap:nowrap}header #stat{flex:0 1 auto;gap:14px}#tools 
 #hint{top:68px;transition:opacity .4s}#hint.gone{opacity:0}
 @media(max-width:600px){#hint{top:68px}h1{font-size:34px}}
 header{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));padding-top:calc(12px + env(safe-area-inset-top))}
-#leanBy{background:#f7d3b4;margin-bottom:12px}
 @media(max-height:500px) and (orientation:landscape){#panel{width:min(680px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));left:calc(16px + env(safe-area-inset-left));padding:14px 20px}h1{font-size:28px;margin-bottom:2px}#panel p{margin-bottom:8px}
 #more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start}#acts,#list{grid-column:1;margin-bottom:8px}#top{grid-column:2;grid-row:1/span 2}#extra{grid-column:1/-1;margin-top:0}#acts button:first-child{min-height:48px}
 #panel:has(#top[hidden]){width:min(360px,calc(100vw - 32px))}#panel:has(#top[hidden]) #more:not([hidden]){display:block}
@@ -84,8 +83,8 @@ header{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16
  <div id="more"><div id="acts"></div>
  <div id="list" role="group" aria-label="Levels"></div>
  <div id="top"><h2 id="btitle"></h2><ol id="board"></ol><p id="src"></p></div>
- <details id="extra"><summary>Name and controls</summary><button id="rename" type="button">Change name</button> <button id="leanBy" type="button" hidden></button>
- <dl id="deskKeys"><dt>Up / W</dt><dd>Go</dd><dt>Down / S</dt><dd>Brake</dd><dt>Left, Right / A, D</dt><dd>Lean</dd><dt>Space</dt><dd>Turn around</dd><dt>R</dt><dd>Restart</dd><dt>Esc / P</dt><dd>Pause</dd></dl><dl id="touchKeys" hidden><dt>Right side</dt><dd>Go</dd><dt>Left side</dt><dd>Brake</dd><dt>Turn button</dt><dd>Turn around</dd><dt id="leanKey"></dt><dd>Lean</dd></dl>
+ <details id="extra"><summary>Name and controls</summary><button id="rename" type="button">Change name</button>
+ <dl id="deskKeys"><dt>Up / W</dt><dd>Go</dd><dt>Down / S</dt><dd>Brake</dd><dt>Left, Right / A, D</dt><dd>Lean</dd><dt>Space</dt><dd>Turn around</dd><dt>R</dt><dd>Restart</dd><dt>Esc / P</dt><dd>Pause</dd></dl><dl id="touchKeys" hidden><dt>Right side</dt><dd>Go</dd><dt>Left side</dt><dd>Brake</dd><dt>Turn button</dt><dd>Turn around</dd><dt>Arrow buttons</dt><dd>Lean</dd></dl>
  <p id="credit">Dog sounds from Freesound: bark by <a href="https://freesound.org/people/Tomlija/sounds/103076/">Tomlija</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened, filtered and raised in pitch. Howl by <a href="https://freesound.org/people/simcotter/sounds/115357/">simcotter</a> and whine by <a href="https://freesound.org/people/Breviceps/sounds/462660/">Breviceps</a>, CC0, also edited.</p></details></div>
 </section>
 <script>
@@ -343,21 +342,15 @@ function hud(){$('time').textContent=fmt(s.t);let n=0;L.sparks.forEach((_,k)=>n+
 function panel(t,m,acts,parts=[]){for(const k of['list','top','extra'])$(k).hidden=!parts.includes(k);$('extra').open=false;document.querySelector('header').hidden=true;$('ttl').textContent=t;$('msg').textContent=m;$('acts').replaceChildren(...acts.map(([x,f])=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{sound();f()};return b}));
  $('who').hidden=true;$('more').hidden=false;
  $('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;showBoard();showList();$('panel').scrollTop=0;$('acts').firstChild.focus({preventScroll:true})}
-// Phone: right side is gas, left side is brake, the Turn button turns, tilting leans.
-let touchy=matchMedia('(pointer:coarse)').matches,tilt=0,tiltSeen=0,tiltAsked=false,wide=false,leanBtn=store.get('leanButtons')===true;
-const tilting=()=>!leanBtn&&performance.now()-tiltSeen<1500;
+// Phone: right side is gas, left side is brake, buttons above Brake turn and lean.
+let touchy=matchMedia('(pointer:coarse)').matches,wide=false;
 addEventListener('pointerdown',e=>{touchy=e.pointerType==='touch'},true);
-// Angle of the phone against the horizon, turned like a steering wheel. Works held upright or nearly flat.
-addEventListener('deviceorientation',e=>{if(e.beta===null||e.gamma===null)return;const r=Math.PI/180,b=e.beta*r,c=e.gamma*r,a=(screen.orientation?.angle??window.orientation??0)*r;
- const right=-Math.cos(b)*Math.sin(c)*Math.cos(a)-Math.sin(b)*Math.sin(a),deg=Math.asin(Math.max(-1,Math.min(1,-right)))/r,m=Math.abs(deg);
- tilt=m<3?0:-Math.sign(deg)*Math.min(1,(m-3)/17);tiltSeen=performance.now()});
 function phoneText(h){return touchy?h.replace('Hold Up to go, Down to brake.','Hold the right side to go, the left to brake.').replace(/press Space/i,'tap Turn'):h}
 function setHint(){$('hintText').textContent=touchy&&innerHeight>innerWidth?'Turn your phone sideways for a better view.':L.name+'. '+phoneText(L.hint)}
-function showPads(){$('pads').hidden=!(touchy&&mode==='play');$('leans').hidden=tilting()}
+function showPads(){$('pads').hidden=!(touchy&&mode==='play')}
 function clearKeys(){for(const k in keys)keys[k]=0;document.querySelectorAll('#pads .on').forEach(b=>b.classList.remove('on'))}
-async function readyPhone(){ // iPhones ask before sharing tilt; Android can go full screen and stay sideways
- if(!tiltAsked){tiltAsked=true;try{await window.DeviceOrientationEvent?.requestPermission?.()}catch{}}
- if(!wide){wide=true;try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}}
+async function readyPhone(){ // Android can go full screen and stay sideways
+ if(wide)return;wide=true;try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
 function play(){if(touchy)readyPhone();clearKeys();setHint();mode='play';document.querySelector('header').hidden=false;$('panel').hidden=true;$('hint').hidden=false;showPads();document.activeElement?.blur()}
 function pause(){if(mode!=='play')return;clearKeys();mode='pause';panel('Paused',L.name,[['Keep riding',play],['Restart',()=>{reset(true);play()}],['Menu',()=>{reset(true);menu()}]])}
 function win(){mode='win';const old=mine(lv),t=+s.t.toFixed(3),rcd=!old||t<old;
@@ -374,8 +367,8 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
  else if(!e.repeat&&mode==='pause'&&(e.code==='Escape'||e.code==='KeyP'))play()});
 addEventListener('keyup',e=>{const k=map[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{clearKeys();pause()});
-function leanLabel(){$('leanBy').hidden=!touchy;$('touchKeys').hidden=!touchy;$('deskKeys').hidden=touchy;$('leanBy').textContent=leanBtn?'Lean by tilting':'Lean with buttons';$('leanKey').textContent=leanBtn?'Arrow buttons':'Tilt the phone'}
-$('leanBy').onclick=()=>{leanBtn=!leanBtn;store.set('leanButtons',leanBtn);leanLabel()};$('extra').addEventListener('toggle',leanLabel);
+function showKeys(){$('touchKeys').hidden=!touchy;$('deskKeys').hidden=touchy}
+$('extra').addEventListener('toggle',showKeys);
 document.querySelectorAll('#pads button').forEach(b=>{const k=b.dataset.k,off=()=>{b.classList.remove('on');if(k in keys)keys[k]=0};
  b.onpointerdown=e=>{e.preventDefault();sound();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('on');k==='turn'?turn():keys[k]=1};b.onpointerup=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault()});
 $('menu').onclick=()=>pause();
@@ -513,7 +506,7 @@ function draw(){
  if(mode==='play'){let t=null,m=1e9;L.sparks.forEach((o,k)=>{const q=Math.hypot(o[0]-s.x,o[1]-s.y);if(!(s.got>>k&1)&&q<m){m=q;t=o}});t=t||L.goal;const x=cx+(t[0]-cam.x)*cam.z,y=cy-(t[1]-cam.y)*cam.z;
   if(x<0||x>W||y<0||y>H){g.setTransform(d,0,0,d,0,0);const a=Math.atan2(y-cy,x-cx);g.translate(Math.max(30,Math.min(W-30,x)),Math.max(90,Math.min(H-100,y)));g.rotate(a);g.fillStyle='#ffe45e';g.strokeStyle='#35102c';g.lineWidth=3;g.beginPath();g.moveTo(16,0);g.lineTo(-10,-12);g.lineTo(-4,0);g.lineTo(-10,12);g.closePath();g.stroke();g.fill()}}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;
- if(mode==='play'||mode==='menu'){acc+=dt;const inp=mode==='play'?{gas:keys.gas,brake:keys.brake,lean:keys.left-keys.right||(touchy&&tilting()?tilt:0)}:{brake:1};
+ if(mode==='play'||mode==='menu'){acc+=dt;const inp=mode==='play'?{gas:keys.gas,brake:keys.brake,lean:keys.left-keys.right}:{brake:1};
   while(acc>=SIM.DT){acc-=SIM.DT;const got=s.got;if(s.dead||s.won)break;
    if(mode==='play'&&s.t*20>=rec.length)rec.push([s.x,s.y,s.a,s.dir,s.wh[0].x,s.wh[0].y,s.wh[1].x,s.wh[1].y].map(v=>+v.toFixed(3)));
    SIM.step(s,L,inp);
