@@ -175,7 +175,7 @@ body.app #stat{white-space:nowrap;gap:14px}@media(max-width:600px){body.app #sta
 <section id="panel">
  <h1 id="ttl">Woof Wheelie</h1>
  <p id="msg"></p>
- <form id="who" hidden><label for="player">Your name</label><input id="player" maxlength="16" autocomplete="nickname" placeholder="Name for the leaderboard"><button>Continue</button></form>
+ <form id="who" hidden><label for="player">Your name</label><input id="player" maxlength="16" autocomplete="off" aria-required="true" placeholder="Name for the leaderboard"><button>Continue</button></form>
  <div id="more"><div id="play"><div id="acts"></div><div id="award" hidden></div><div id="snd"><button id="tMusic" class="ico" type="button" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd"  d="M9 4.500 20 2v13.500a3.500 3.500 0 1 1-2-3.200V7.200L11 8.800v9.700a3.500 3.500 0 1 1-2-3.200z"/></svg></button><input id="loud" type="range" min="0" max="100" step="5" aria-label="Music loudness"><button id="tSound" class="ico" type="button" aria-label="Sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd"  d="M4 9h4l5-4.500v15L8 15H4zM16 8.500a5 5 0 0 1 0 7l1.400 1.400a7 7 0 0 0 0-9.800z"/></svg></button></div>
  <div id="list" role="group" aria-label="Stages"></div>
  <div id="rider"><small>Riding as</small><b id="riderName"></b><button id="rename" type="button" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.500V20h3.500L18 9.500 14.500 6zM20.700 6.800a1 1 0 0 0 0-1.400l-2.100-2.100a1 1 0 0 0-1.400 0L15.600 4.900l3.500 3.500z"/></svg></button></div></div>
@@ -655,7 +655,7 @@ function aim(){const tall=H>W,ui=mode==='menu'&&!$('app').hidden,sh=shop&&mode==
  if(sh)return[W>800?.68:.5,.6,W>800?2:1];return[mode==='menu'&&W>800?(H>500?W>=1300?.8:.9:.7):.5,.58,1]}
 
 // ---- flow ----
-function askName(){mode='menu';shop=false;document.body.classList.toggle('app',touchy);$('app').hidden=$('sheet').hidden=true;$('panel').classList.remove('shop');$('panel').classList.remove('menu','done');$('ttl').textContent='Woof Wheelie';$('msg').textContent=web?'Who is riding? Everyone can see your name, times and ghost on the leaderboard, so a nickname is fine.':'Who is riding? Your name goes on the leaderboard for each track.';$('who').hidden=false;$('more').hidden=true;$('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;document.querySelector('header').hidden=true;$('player').value=player;$('player').focus({preventScroll:true});$('player').select()}
+function askName(){mode='menu';shop=false;document.body.classList.toggle('app',touchy);$('app').hidden=$('sheet').hidden=true;$('panel').classList.remove('shop');$('panel').classList.remove('menu','done');$('ttl').textContent='Woof Wheelie';$('msg').textContent=web?'Who is riding? Everyone can see your name, times and ghost on the leaderboard, so a nickname is fine.':'Who is riding? Your name goes on the leaderboard for each track.';$('who').hidden=false;$('more').hidden=true;$('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;document.querySelector('header').hidden=true;$('player').value='';$('player').focus({preventScroll:true})}
 $('who').onsubmit=e=>{e.preventDefault();const v=$('player').value.trim().replace(/\s+/g,' ').slice(0,16);if(!v){$('msg').textContent='Type a name to start.';$('player').focus();return}const other=!same(v,player);player=v;store.set('player',v);if(web)store.set('publicOk',true);sound();load(other?firstOpen():lv);menu();sync()};
 function menu(){mode='menu';shop=false;if(touchy)return home();panel('Woof Wheelie','Collect every bone, then ride home.',[['Ride',()=>{reset(true);play()}],['Garage',garageMenu]],['list','rider','top','extra','snd'])}
 $('rename').onclick=()=>askName();
@@ -1265,9 +1265,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt
 const firstOpen=()=>Math.max(0,SIM.LEVELS.findIndex((_,i)=>!mine(i))); // the first unfinished level
 function start(d){const k=d?.lv??firstOpen();
  load(Math.min(N-1,Math.max(0,k|0)));
- if(player&&d?.lv!==undefined&&!d.typed&&(!web||store.get('publicOk')===true))menu();else askName(); // ask at every start, but not when a new version swaps in
+ if(player&&d?.lv!==undefined&&!d.asking&&(!web||store.get('publicOk')===true))menu();else askName(); // ask at every start, but not when a new version swaps in
  if(d?.typed){askName();$('player').value=d.typed}requestAnimationFrame(frame);connect()}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,typed:$('who').hidden?'':$('player').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,asking:!$('who').hidden,typed:$('who').hidden?'':$('player').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
 <script>
