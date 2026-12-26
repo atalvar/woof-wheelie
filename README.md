@@ -22,7 +22,7 @@ On a phone, hold it sideways: lean with the two round buttons on the left, and u
 - A different hand-coded background and tune for each of the fifty stages, from a sunset park to a black hole
 - Fifty stages that climb from easy to hard, all the same length
 - Gold, silver and bronze times to beat on every track
-- A garage where you dress up the dog and build the bike: shape, handlebars, exhaust, wheels, colours and stickers
+- A garage where you change the dog (head, body, ears, tail, hat, neckwear, glasses, coat) and build the bike (shape, handlebars, exhaust, wheels, colours, stickers)
 - Loops, speed boards, kickers, moving platforms, conveyor belts, springs, ice, rafts, lifts, crumbling bridges, geysers, spinning bubbles, portals, locked gates and low gravity, as well as zigzag descents where you have to turn around
 - A leaderboard for each track, and a ghost of its fastest rider
 - Original art drawn in code on a canvas, music and engine sound made with Web Audio, and recordings of real dogs
