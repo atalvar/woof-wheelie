@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Woof Wheelie</title>
-<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Thirty levels, tricky from the start and steadily harder: zigzag descents where you must turn around, tunnels, floating platforms, bubble hurdles and headwinds, plus random tracks, each stage in its own setting, from a sunset park and a savanna to a volcano, an alien planet and a black hole. Each has a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard, or for phones held sideways with touch buttons.">
+<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Thirty stages of equal length that climb from easy to hard: loops, springs, ice, rafts, lifts, portals, geysers, crumbling bridges, spinning bubbles, locked gates and low gravity, plus random tracks. Each stage has its own setting, from a sunset park and a savanna to a volcano, an alien planet and a black hole, with a leaderboard and a ghost of its fastest rider. A motorbike balance and stunt game for keyboard, or for phones held sideways with touch buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -107,104 +107,153 @@ header{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16
 /*SIM-START*/
 // Units are metres and seconds, y points up. Used by the game and by test tools.
 const SIM=(()=>{
-const DT=1/480,G=10,R=.4,MC=5,IC=2.6,MW=.6,IW=.048,HEAD=[-.08,.86],HR=.2,AX=.85,AY=-.55;
-// ground: polyline (rounded). sparks/water: [x, height above ground] or [x, y, 1] for absolute.
-// water extra: {ax,ay,w,p} sway. pools: [x1,x2,y]. wind: [x1,y1,x2,y2,ax,ay].
-// In order of measured difficulty: how often small mistakes on a winning ride end in a crash.
+const DT=1/480,G=10,R=.4,MC=5,IC=2.6,MW=.6,IW=.048,HEAD=[-.08,.86],HR=.2,AX=.85,AY=-.55,LEN=132;
+// Own sine and cosine: browsers round Math.sin differently, and a ride must come out the same everywhere.
+const PI=3.141592653589793,sin=x=>{x-=Math.round(x/(2*PI))*2*PI;if(x>PI/2)x=PI-x;else if(x<-PI/2)x=-PI-x;const q=x*x;return x*(1-q/6*(1-q/20*(1-q/42*(1-q/72*(1-q/110)))))},cos=x=>sin(x+PI/2),hyp=(x,y)=>Math.sqrt(x*x+y*y);
+// Each stage is a list of decks. A deck is a row of parts, "name:intensity" with intensity 0 to 1.
+// links joins the decks: c = curved wall down, l = lift up, p = portal. lv gives the floor each deck is on.
+// fetch puts the start in the middle, a key at the left end and a locked gate to the right.
+// Every route is LEN metres from start to kennel; the space between parts is stretched to fit.
 const LEVELS=[
-{"name":"Park Puddle Jump","hint":"Hold Up to go, Down to brake. Water and bubbles end the run.","key":"r206","seed":206,"d":0.6},
-{"name":"Desert Canyon","hint":"Platforms, a deep valley and a tunnel. Take it steady.","key":"r2032","seed":2032,"d":0.3},
-{"name":"Seaside Switchback","hint":"The curve sends you back, so press Space to turn around.","key":"r1004","seed":1004,"d":0.33},
-{"name":"Farm Steps","hint":"Steps, platforms and a strong wind. Slow and level wins.","key":"r2017","seed":2017,"d":0.3},
-{"name":"Savanna Return","hint":"Ride right, float up, then press Space and ride back along the top.","ground":[[-6,26],[-5,0],[8,0],[11,1.8],[14,0.2],[18,2.2],[21,0.3],[24,0.3],[24.3,-0.5],[29,-0.5],[33,1.6],[37,-0.2],[42,0],[56,0],[57,26]],"islands":[[[5,8],[10,8.6],[15,8.4],[18,9.7],[21,8.5],[25,8.7],[28,10],[31,8.8],[35,9],[41,9.2],[41,8],[34,7.4],[20,7.1],[7,7.2]]],"wind":[[44,-1,54,13,0,14],[41,10,54,17,-5,0]],"water":[[27,3.6,0,{"ay":1.9,"w":1.3}]],"start":1,"goal":[10.5,9.7,1],"sparks":[[14,0.8],[21,0.8],[33,0.8],[49,6.5,1],[35,9.9,1],[21.5,9.4,1]],"key":"4"},
-{"name":"Lighthouse Tunnel","hint":"No wheelies under the roof.","key":"r2028","seed":2028,"d":0.5},
-{"name":"Snowy Double Drop","hint":"Slow down before each drop, then turn around.","key":"z1011","seed":1011,"d":0.33},
-{"name":"City Hurdles","hint":"Take the ramp with speed to clear the bubble.","key":"r2013","seed":2013,"d":0.7},
-{"name":"Night Breeze Bubbles","hint":"Two bubbles on the way. Brake and wait for a gap.","key":"r215","seed":215,"d":0.75},
-{"name":"Blossom Triple Drop","hint":"Three drops, three turns.","key":"r1034","seed":1034,"d":0.66},
-{"name":"Ancient Stairway","hint":"Climb the steps gently and mind the roof.","key":"r2038","seed":2038,"d":0.5},
-{"name":"Funfair Bubbles","hint":"Bubbles and jumps. Pick your moment.","key":"r216","seed":216,"d":0.75},
-{"name":"Mushroom Long Haul","hint":"A long course. No need to rush it.","key":"r2005","seed":2005,"d":1.1},
-{"name":"Jungle Gap Run","hint":"A long ride over gaps and steps. Lean to land level.","key":"r218","seed":218,"d":0.75},
-{"name":"Arctic Headwind","hint":"Keep the gas on when the wind pushes back.","key":"r2010","seed":2010,"d":1.1},
-{"name":"Haunted Descent","hint":"Three drops, three turns. Mind your head.","key":"z1050","seed":1050,"d":0.66},
-{"name":"Candy Platforms","hint":"Land the platforms flat, then go again.","key":"r2019","seed":2019,"d":0.9},
-{"name":"Reef Bubble Drop","hint":"Three drops and three bubbles.","key":"r1018","seed":1018,"d":0.66},
-{"name":"Sky Island Tunnels","hint":"Stay loose over the bumps.","key":"r2020","seed":2020,"d":1.1},
-{"name":"Crystal Bubble Drop","hint":"Three drops with bubbles between them. Watch, then go.","key":"r1008","seed":1008,"d":0.66},
-{"name":"Windy Neon City","hint":"Speed on the way down gets you up the other side.","key":"r2030","seed":2030,"d":1.1},
-{"name":"Thunder Leap","hint":"Long jumps over deep gaps. Keep your speed up.","key":"r14","seed":14,"d":1},
-{"name":"Clockwork Dash","hint":"Small mistakes grow fast here. Stay level.","key":"r2008","seed":2008,"d":0.7},
-{"name":"Cyber Leap","hint":"Big jumps and deep drops. Keep something in reserve.","key":"r4","seed":4,"d":1},
-{"name":"Volcano Marathon","hint":"The longest obstacle course so far.","key":"r2114","seed":2114,"d":1.3},
-{"name":"Moon Crater Plunge","hint":"Three rough drops. Brake before each edge.","key":"r1005","seed":1005,"d":0.66},
-{"name":"Galaxy Grand Tour","hint":"Every trick you know, one after another.","key":"r2121","seed":2121,"d":1.5},
-{"name":"Dragon Drop","hint":"Four drops, bubbles on the way. Stay in control.","key":"r1006","seed":1006,"d":1},
-{"name":"Alien Endurance","hint":"Nearly home. Keep your balance.","key":"r2107","seed":2107,"d":1.3},
-{"name":"Black Hole Ride Home","hint":"Four drops to the kennel. Take your time.","key":"z1012","seed":1012,"d":1}
+{"name":"Park Stroll","hint":"Hold Up to go, Down to brake. Lean to land on both wheels.","key":"a1","decks":["hills:0 dune:0 hills:.1 dune:.1 hills:0"]},
+{"name":"Desert Dunes","hint":"Big dunes and the first small gaps. Water ends the run.","key":"a2","decks":["dune:0.39 gap:0.09 dune:0.59 bowl:0.09 gap:0.19 steps:0.29"]},
+{"name":"Seaside Switchback","hint":"The curve sends you back, so press Space to turn around.","key":"a3","decks":["hills:.1 gap:.2 steps:.3","dune:.3 gap:.3 whoops:.2"],"links":"c"},
+{"name":"Farm Jumps","hint":"Arrows on the ground push you forward. Let them throw you over the water.","key":"a4","decks":["jump:.1 hills:.3 jump:.1 whoops:.4 jump:.2"],"shape":"down"},
+{"name":"Savanna Rafts","hint":"Drive onto the raft, brake, and let it carry you across.","key":"a5","decks":["gap:.1 hills:.2 raft:0 dune:.5 gap:.3 whoops:.3"]},
+{"name":"Lighthouse Key","hint":"The gate is locked. Turn around with Space and fetch the key first.","key":"a6","fetch":26,"key0":"hills:.3","decks":["tunnel:0.8 gap:0.9 bob:0.4 tunnel:1"]},
+{"name":"Snowy Slide","hint":"Ice has no grip. Get your speed before it.","key":"a7","decks":["ice:.5 slide:.4 ice:.8 bowl:.6 ice:.75"],"shape":"down"},
+{"name":"City Rooftops","hint":"Hop from roof to roof. Land flat.","key":"a8","decks":["isles:.9 bob:.45 isles:1 gap:1 bob:.2"],"shape":"stairs"},
+{"name":"Midnight Bubbles","hint":"Bubbles end the run. Brake and wait for a gap.","key":"a9","decks":["bob:0.12 hurdle:0.42 dune:0.72 bob:0.32 whoops:0.62 bob:0.32"],"shape":"wave"},
+{"name":"Blossom Pagoda","hint":"Four floors down, with a turn on each.","key":"a10","decks":["gap:.7","bob:.1","whoops:.8","isles:.6"],"links":"ccc"},
+{"name":"Crumbling Ruins","hint":"The old bridges fall soon after you touch them. Keep moving.","key":"a11","decks":["crumble:0.26 steps:0.66 crumble:0.46 dune:0.76 crumble:0.66"],"shape":"peak"},
+{"name":"Funfair Loops","hint":"Hold the gas all the way round the loop.","key":"a12","decks":["slide:0.04 loop:0 bob:0 steps:0.44 loop:0.14 dune:0.54"]},
+{"name":"Mushroom Bounce","hint":"Springs throw you up onto the ledges. Stay level in the air.","key":"a13","decks":["leap:.6 bob:.9 leap:.8 crumble:1 leap:1 twin:.8"],"shape":"stay"},
+{"name":"Jungle Crossing","hint":"Rafts, bridges and gaps over the river.","key":"a14","decks":["raft:.45 crumble:.95 gap:1 geyser:.8 bob:.6"],"shape":"valley"},
+{"name":"Arctic Gale","hint":"Ice under you and the wind against you.","key":"a15","decks":["gale:1 twin:.8 ice:1 geyser:.9 bob:.8 gale:1"],"shape":"up"},
+{"name":"Haunted Tower","hint":"Stop on the lift, ride it up, then turn around.","key":"a16","decks":["geyser:.1 tunnel:.8","bob:.2 gap:.5","crumble:.6 bob:.3"],"links":"ll"},
+{"name":"Candy Carousel","hint":"Slip under the spinning bubbles when they are up.","key":"a17","decks":["spinner:0 hurdle:.7 spinner:.2","whoops:.9 spinner:.4"],"links":"c"},
+{"name":"Reef Geysers","hint":"Water shoots up on a beat. Watch it, then go.","key":"a18","decks":["geyser:0.53 whoops:1.1 gap:0.93","geyser:0.63 raft:0.23 bob:0.53"],"links":"c"},
+{"name":"Sky Stepping Stones","hint":"Nothing here stays still for long.","key":"a19","decks":["isles:1 raft:.4 crumble:1 twin:.8 raft:.5 bob:.7"],"shape":"wave"},
+{"name":"Crystal Portals","hint":"Ride into a portal and you come out at its twin.","key":"a20","decks":["spinner:.8 twin:.9","bob:1 raft:.5","twin:.8 crumble:1"],"links":"pp","lv":[1,0,2]},
+{"name":"Neon Speedway","hint":"Fast from start to finish. Steer it with your lean.","key":"a21","decks":["slide:.2 loop:0 dune:.7 loop:0 whoops:.8 bob:.4 spinner:.2"]},
+{"name":"Storm Crossing","hint":"Headwind over broken ground.","key":"a22","decks":["twin:0.84 gale:1.04 raft:0.54 geyser:1.04 twin:0.94 gale:1.04"],"shape":"stairs"},
+{"name":"Clockwork Tower","hint":"Two lifts, and everything turns to its own beat.","key":"a23","decks":["spinner:.7 raft:.45","geyser:.9 bob:.8","twin:.7 crumble:1"],"links":"ll"},
+{"name":"Cyber Shuffle","hint":"Portals shuffle the floors. Follow the bones.","key":"a24","decks":["spinner:0.63 geyser:0.93","twin:0.73 gap:1.03","raft:0.53 bob:0.93"],"links":"pc","lv":[0,2,1]},
+{"name":"Volcano Vents","hint":"The ground spits on a beat. Ride the wave from one vent to the next.","key":"a25","decks":["geyser:.8 twin:.7 spinner:.6 raft:.4 geyser:1"],"shape":"peak"},
+{"name":"Moon Hops","hint":"You weigh half as much here. Everything takes longer to land.","key":"a26","g":5,"decks":["twin:.7 isles:1 spinner:.7 raft:.5 bob:.9"],"shape":"valley"},
+{"name":"Galaxy Orbits","hint":"Low gravity, portals and orbiting bubbles.","key":"a27","g":6,"decks":["spinner:.7 twin:.8","geyser:.9 spinner:.6","bob:.9 spinner:.8"],"links":"pp","lv":[1,2,0]},
+{"name":"Dragon Keep","hint":"Fetch the key, then break out of the keep.","key":"a28","fetch":30,"key0":"spinner:.6","decks":["twin:1.1 geyser:1.1 raft:.6 spinner:1.1"]},
+{"name":"Alien Gauntlet","hint":"Lighter here, and every machine is running.","key":"a29","decks":["twin:.9 raft:.5 spinner:.7 geyser:1 raft:.5 twin:1"],"shape":"stay","g":7},
+{"name":"Black Hole Finale","hint":"The last ride home, with hardly any weight. Make it count.","key":"a30","decks":["spinner:1 raft:.65","twin:1 geyser:1","spinner:1 raft:.65"],"links":"cp","lv":[1,0,2],"g":6}
 ];
-// Seeds and difficulty for random tracks. Every one has been finished by an automatic rider, in the browser too.
-const POOL=[[18,0.85],[6,0.5],[16,0.5],[1,0.5],[12,0.7],[7,0.7],[17,0.7],[209,0.6],[201,0.6],[204,0.6],[203,0.6],[213,0.75],[202,0.6],[212,0.75],[207,0.6],[217,0.75],[208,0.6],[205,0.6],[5,0.3],[11,0.5],[13,0.85],[1001,0.33],[1002,0.66],[1013,0],[1021,0.66],[1039,0],[1009,1],[1014,0.33],[1017,0.33],[1019,1],[1047,0.66],[1020,0.33],[1040,0.66],[1048,0],[1071,0],[1053,0.66],[1030,0.33],[1025,1],[1079,0.66],[1056,0.66],[1077,0],[1052,0.33],[1041,1],[2,0.7],[1026,0],[2000,0.1],[2006,0.3],[2001,0.3],[2007,0.5],[2002,0.5],[2003,0.7],[2004,0.9],[2011,0.1],[2009,0.9],[2014,0.9],[2015,1.1],[2012,0.5],[2016,0.1],[2022,0.3],[2023,0.5],[2021,0.1],[2018,0.7],[2031,0.1],[2027,0.3],[2026,0.1],[2029,0.7],[2025,1.1],[2039,0.7],[2037,0.3],[2035,0.9],[2034,0.7],[2040,0.9],[2033,0.5],[2036,0.1],[2047,0.1],[2042,0.3],[2048,0.5],[2043,0.5],[2041,1.1],[2100,1.3],[2105,1.3],[2109,1.3],[2110,1.5],[2117,1.5]];
-// Builds a track from a seed. d is difficulty, 0 to 1. The same seed always gives the same track.
-function gen(seed,d){
- let q=seed*2654435761>>>0;const r=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R2=(a,b)=>a+(b-a)*r();
- let x=7,y=0;const ground=[[-6,14],[-5,0],[7,0]],sparks=[],water=[],pools=[],wind=[];
- const go=(dx,dy)=>{x+=dx;y+=dy;ground.push([x,y])},bone=(ox=0,h=.8)=>sparks.push([x+ox,h]);
- const pit=(w,drop)=>{const x0=x,y0=y;ground.push([x+.2,y-5],[x+w-.2,y-5]);pools.push([x-.3,x+w+.3,y-3]);x+=w;y+=drop;ground.push([x,y]);return[x0,y0]};
- const parts={
-  bumps(){const n=3+(r()*3|0);let up=r()<.5?1:-1;for(let i=0;i<n;i++){go(R2(2.4,4.4),up*R2(.7,1.3+d*1.1));up=-up;if(i===1)bone()}},
-  gap(){go(R2(4,6),R2(1.2,2));go(1.4,.35);const w=R2(4.2,5+d*2.6),[a,b]=pit(w,-R2(.4,1.6));if(r()<.6)sparks.push([a+w/2,b+R2(1.4,2.3),1]);go(3.5,-.2);if(r()<.4)bone()},
-  ledges(){const up=r()<.5?1:-1,n=2+(r()*2|0);for(let i=0;i<n;i++){go(R2(2.6,4),0);go(.25,up*R2(.35,.5+d*.35))}go(2.5,0);bone()},
-  cliff(){go(R2(3,5),.3);go(.3,-R2(1.8,2.4+d*1.6));go(R2(4,6),-R2(.8,1.6));bone();go(3,0)},
-  climb(){go(2,0);go(R2(4.5,6),R2(3,3.8+d*1.6));go(2.2,.2);bone();go(R2(4,6),-R2(2,3.5))},
-  bubble(){go(3,-R2(.4,1.2));go(3,0);water.push([x,3,0,{ay:1.9,w:R2(1.2,1.5+d*.5),p:R2(0,6)}]);bone();go(3,0);if(d>.6&&r()<.5){go(3,.3);water.push([x+1,3.2,0,{ax:1.8,ay:0,w:R2(.9,1.4),p:R2(0,6)}]);go(4,0)}go(3,R2(.4,1.2))},
-  updraft(){go(4,1.2);go(1.4,.3);const w=R2(9,11+d*3),[a,b]=pit(w,R2(-.8,.4));wind.push([a+.6,b-3.5,a+w-1,b+4,0,12.5]);sparks.push([a+w/2,b+R2(2,3),1]);go(4,0)}};
- const names=Object.keys(parts);let bag=[];const n=5+Math.round(d*4);
- for(let i=0;i<n;i++){if(!bag.length)bag=names.slice();const k=bag.splice(r()*bag.length|0,1)[0];parts[k]();if(r()<.4+d*.3)go(R2(2,4),R2(-.7,.7))}
- go(4,0);const goal=x+3;go(9,0);ground.push([x+1,y+14]);
- return{ground,sparks,water,pools,wind,start:1,goal}}
-// Obstacle track: tunnels, floating platforms, bubble hurdles, valleys, headwind, stairs and whoops.
-function obstacles(seed,d){
- let q=seed*2654435761>>>0;const r=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R2=(a,b)=>a+(b-a)*r();
- let x=7,y=0;const ground=[[-6,16],[-5,0],[7,0]],sparks=[],water=[],pools=[],wind=[],islands=[];
- const go=(dx,dy)=>{x+=dx;y+=dy;ground.push([x,y])},bone=(ox=0,h=.8)=>sparks.push([x+ox,h]);
- const parts={
-  whoops(){const n=4+(r()*3|0),h=R2(.5,.65+d*.3);for(let i=0;i<n;i++){go(R2(1.5,1.8),h);if(i===2)bone();go(R2(1.5,1.8),-h)}go(2,0)},
-  hurdle(){go(R2(4,5),R2(1.4,1.8+d*.3));go(.9,.15);const top=y;go(.3,-R2(1.3,1.6));const bx=x+R2(1.4,1.8);water.push([bx,y+.55,1]);sparks.push([bx,top+R2(1.3,1.8),1]);go(4+d,0);go(3,0)},
-  tunnel(){go(3,0);const L=R2(9,11+d*4),c=y+R2(3.1,3.4)-d*.35,x0=x;islands.push([[x0+.5,c+.3],[x0+1.5,c],[x0+L-1.5,c],[x0+L-.5,c+.3],[x0+L-1,c+1.8],[x0+1,c+1.8]]);const n=3,h=R2(.2,.3+d*.2);for(let i=0;i<n;i++){go(L/n/2,h);if(i===1)bone(0,.7);go(L/n/2,-h)}go(3,0)},
-  valley(){const h=R2(3,3.6+d*1.4);go(1.5,0);go(R2(4.5,5.5),-h);go(2,0);bone();go(2,0);go(R2(5,6),h*R2(.75,.95));go(3,.1)},
-  down(){const n=3+(r()*3|0);go(2,0);for(let i=0;i<n;i++){go(.25,-R2(.5,.7+d*.4));go(R2(1.9,2.6),0)}bone();go(3,0)},
-  up(){const n=3+(r()*2|0);go(3,0);for(let i=0;i<n;i++){go(.3,R2(.35,.45+d*.2));go(R2(2.2,3),0)}bone();go(3,0)},
-  gale(){go(2,0);const L=R2(10,13+d*4),x0=x,y0=y;go(L*.3,R2(.6,1));go(L*.25,-R2(.3,.7));bone();go(L*.45,R2(.6,1.2+d*.6));wind.push([x0,y0-1.5,x-.5,y0+6,-R2(2,2.6+d*1.6),0]);go(3,0)},
-  platforms(){go(3,.7);go(1.2,.25);const n=1+(r()<d*.7?1:0),x0=x,y0=y,g=()=>R2(3,3.6+d*.9);let u=x,v=y;for(let i=0;i<n;i++){u+=g();v-=R2(.2,.7);const w=R2(4.5,5.5);islands.push([[u,v-.15],[u+.5,v],[u+w-.8,v+.1],[u+w,v+.2],[u+w-.4,v-.8],[u+.6,v-.8]]);sparks.push([u+w/2,v+.85,1]);u+=w}
-   u+=g();v-=R2(.2,.6);ground.push([x0+.2,y0-6],[u-.2,y0-6]);pools.push([x0-.3,u+.3,y0-4]);x=u;y=v;ground.push([x,y]);go(4,-.2)}};
- const names=Object.keys(parts);let bag=[];const n=4+Math.round(d*5);
- for(let i=0;i<n;i++){if(!bag.length)bag=names.slice();parts[bag.splice(r()*bag.length|0,1)[0]]();if(r()<.35)go(R2(2,4),R2(-.6,.6))}
- go(4,0);const goal=x+3;go(9,0);ground.push([x+1,y+16]);
- return{ground,sparks,water,pools,wind,islands,start:1,goal}}
-// Zigzag track: stacked decks joined by curved walls, so every drop sends you back the other way.
-// Even decks run right from the left wall, odd decks run left from the right wall; the last is the floor.
-function zigzag(seed,d){
- let q=seed*2654435761>>>0;const r=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R2=(a,b)=>a+(b-a)*r();
- const n=2+Math.round(d*3),W=30+d*8,H=7,sparks=[],water=[],decks=[];
- for(let i=0;i<n;i++){const y=-i*H,last=i===n-1,pts=[],X=u=>i%2?W-u:u; // u runs in the riding direction
-  let u,h=0;const add=(du,dh)=>{u+=du;h+=dh;pts.push([X(u),y+h])};
-  if(i){pts.push([X(-3),y+9],[X(-2.6),y+4.6],[X(-1),y+1.9],[X(2.2),y+.45],[X(6),y]);u=6}else{pts.push([X(-3),y+14],[X(-2.4),y],[X(5),y]);u=5}
-  const end=last?W-5:W-9.5;let k=0,drip=i>0&&r()<d*.8;
-  while(u<end-7){const p=r();
-   if(drip&&k===1){add(2.5,-h);water.push([X(u),y+2.9,1,{ay:1.7,w:R2(1.2,1.5+d*.4),p:R2(0,6)}]);sparks.push([X(u),y+.8,1]);add(2.5,0);drip=false}
-   else if(p<.6){const b=R2(.5,.8+d*.6);add(R2(2.2,3),b);if(k%2===0)sparks.push([X(u),y+h+.8,1]);add(R2(2.2,3),-b)}
-   else{const b=R2(.3,.4+d*.25);add(R2(1.6,2.6),0);add(.25,h>.2?-h:b);add(R2(1.8,2.6),0);if(k%2===0)sparks.push([X(u),y+h+.8,1])}
-   k++}
-  if(last){pts.push([X(W-4),y],[X(W+2.4),y],[X(W+3),y+4])}
-  else{pts.push([X(W-10),y+Math.min(h,.3)],[X(W-8),y-.5],[X(W-7.4),y-1.1],[X(W-8.4),y-1.9])}
-  decks.push(pts)}
- const ground=[],y=i=>-i*H;
- for(let i=0;i<n-1;i+=2){ground.push(...decks[i],[-3,y(i)-1.9])}
- const f=decks[n-1];ground.push(...((n-1)%2?f.slice().reverse():f));
- for(let i=n-1;i>0;i--)if(i%2&&i<n-1){const p=decks[i].slice().reverse();ground.push([W+3,y(i)-1.9],...p)}
- ground.push([W+3,14]);
- const g=(n-1)%2?1.6:W-1.6;return{ground,sparks,water,start:[1.5,0],goal:[g,y(n-1)+1,1],turns:n-1}}
+// Seeds and strength for random tracks. Every one has been finished by an automatic rider.
+const POOL=[[1,0.43],[4,0.62],[5,0.15],[6,0.48],[8,0.34],[11,0.52],[12,0.85],[13,0.38],[14,0.71],[15,0.24],[16,0.57],[17,0.1],[18,0.43],[20,0.29],[22,0.15],[23,0.48],[25,0.34],[26,0.66],[27,0.19],[28,0.52],[29,0.85],[30,0.38],[32,0.24],[33,0.57],[34,0.1],[35,0.43],[36,0.76],[37,0.29],[38,0.62],[39,0.15],[41,0.81],[43,0.66],[44,0.19],[45,0.52],[46,0.85],[48,0.71],[50,0.57],[51,0.1],[52,0.43],[53,0.76],[54,0.29],[55,0.62],[57,0.48],[58,0.81],[59,0.34],[60,0.66],[61,0.19],[63,0.85],[64,0.38],[65,0.71],[66,0.24],[67,0.57],[68,0.1],[70,0.76],[71,0.29],[72,0.62],[73,0.15],[74,0.48],[75,0.81],[76,0.34],[78,0.19],[79,0.52],[80,0.85],[81,0.38],[83,0.24],[85,0.1],[86,0.43],[87,0.76],[88,0.29],[89,0.62],[90,0.15],[91,0.48],[93,0.34],[94,0.66],[95,0.19],[96,0.52],[97,0.85],[99,0.71],[101,0.57],[102,0.1],[103,0.43],[105,0.29],[106,0.62],[107,0.15],[109,0.81],[111,0.66],[112,0.19],[113,0.52],[114,0.85],[115,0.38],[116,0.71],[118,0.57],[120,0.43],[121,0.76],[122,0.29],[123,0.62],[127,0.34],[129,0.19],[130,0.52],[134,0.24],[135,0.57],[136,0.1],[137,0.43],[139,0.29],[141,0.15],[142,0.48],[144,0.34],[145,0.66],[146,0.19],[147,0.52],[148,0.85],[149,0.38],[151,0.24],[152,0.57],[153,0.1],[154,0.43],[156,0.29],[157,0.62],[158,0.15],[160,0.81],[161,0.34],[162,0.66],[163,0.19],[164,0.52],[165,0.85]];
+const rng=seed=>{let q=Math.imul(seed,2654435761)>>>0;return()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+// A strip is ground drawn in riding direction: u metres along, h metres up.
+function strip(deep){const K={u:0,h:0,pts:[],it:[],pits:[],deep,
+ go(du,dh=0){K.u+=du;K.h+=dh;K.pts.push([K.u,K.h])},
+ flat(d){if(d>1.8){K.go(.8);K.go(d-1.6);K.go(.8)}else K.go(d)},
+ bone(ou=0,oh=.85){K.it.push({k:'bone',u:K.u+ou,h:K.h+oh})},
+ add(k,ou,oh,o){K.it.push({k,u:K.u+ou,h:K.h+oh,...o})},
+ // a pit with water at the bottom; the ground goes on dh higher or lower
+ pit(w,dh=0){const a=K.u,b=a+w,m=Math.min(K.h,K.h+dh),d=deep?5:2.3;K.pts.push([a+.12,K.h-.5],[a+.3,m-d],[b-.3,m-d],[b-.12,K.h+dh-.5]);K.it.push({k:'pool',u:a-.2,u2:b+.2,h:m-(deep?3:1.35)});K.pits.push([a,b]);K.u=b;K.h+=dh;K.pts.push([b,K.h])}};return K}
+const PARTS={
+ hills(K,q,r){for(let i=0;i<2;i++){const a=.45+q*.9+r()*.25;K.go(2.8+r()*.6,a);if(!i)K.bone();K.go(2.8+r()*.6,-a)}},
+ dune(K,q){const a=1.5+q*1.5;K.go(5,a);K.go(1.4,.1);K.bone();K.go(1.4,-.1);K.go(5,-a)},
+ whoops(K,q){const a=.3+q*.35;for(let i=0;i<4;i++){K.go(1.55,a);if(i===2)K.bone();K.go(1.55,-a)}},
+ steps(K,q){const a=.28+q*.27;K.flat(1.5);for(let i=0;i<4;i++){K.go(.22,i<2?a:-a);if(i===1)K.bone(1.2);K.flat(2.4)}},
+ gap(K,q,r){K.go(3.6,.8+q*.4);K.go(.9,.12);const w=2.4+q*2.6;if(r()<.5||q>.6)K.bone(w/2,1.5+q*.5);K.pit(w,-.3-q*.5);K.go(.9);if(q<=.6)K.bone(1);K.go(3.2,-.2)},
+ jump(K,q){K.flat(1);K.add('boost',0,0,{w:3.4});K.flat(3.4);K.go(2.2,.45);K.go(2,.75);K.go(.7,.25);const w=5+q*3.5;K.bone(w/2,2);K.pit(w,-.7);K.go(1);K.go(4,-.4)},
+ hurdle(K,q){K.go(4,1.35+q*.35);K.go(.9,.12);K.go(.3,-1.35-q*.2);K.add('drop',1.5,.55);K.bone(1.5,2.6+q*.2);K.go(4.4);K.go(1.5)},
+ bob(K,q){K.flat(3);K.add('drop',0,3.5-q*.55,{ay:1.5+q*.4,w:.8+q*.9,p:q*5});K.bone();K.flat(3)},
+ twin(K,q){K.flat(3);K.add('drop',0,3.4-q*.45,{ay:1.5+q*.4,w:.85+q*.8,p:0});K.bone();K.flat(5);K.add('drop',0,3.4-q*.45,{ay:1.5+q*.4,w:.85+q*.8,p:1.2+q});K.flat(3)},
+ tunnel(K,q){const c=3.35-q*.55,b=.16+q*.24;K.flat(1.2);K.add('roof',0,c,{w:9.6});for(let i=0;i<3;i++){K.go(1.6,b);if(i===1)K.bone(0,.75);K.go(1.6,-b)}K.flat(1.2)},
+ gale(K,q){K.flat(1);K.add('wind',0,-2,{w:11,H:8,ax:-2-q*3,ay:0});K.go(3.4,.5+q*.5);K.go(2.4,-.4);K.bone();K.go(3,.4+q*.6);K.go(3,-.5-q*.7)},
+ ice(K,q){const a=.5+q*.75;K.flat(1);K.add('ice',0,-3,{w:11.4,H:8});K.go(1.6);K.go(3.2,a);K.bone();K.go(3.2,-a);K.go(3.4);if(q>.45){K.pit(1.3+q*1.1,-.2);K.go(.9);K.go(1.6,.2)}else K.go(1)},
+ spring(K,q){const w=2+q*1.1;K.flat(2.4);K.add('pad',0,0,{w:1.5,v:sq(20*(w+1.35))});K.flat(1.5);K.go(1.3);K.go(.2,w);K.go(.8);K.bone(1.2,.9);K.go(3);K.go(5,-w)},
+ raft(K,q){const w=7.2+q*1.6;K.flat(1);K.go(.6);K.add('raft',w/2,-.27,{hw:1.75-q*.35,ax:(w/2-1.9+q*.35),w:.7+q*.35});K.bone(w/2,1.5);K.pit(w,0);K.go(.6);K.flat(1.2)},
+ crumble(K,q){const n=3,a=.35+q*.95,p=2.5-q*.4,w=n*p+(n+1)*a;K.flat(1);K.go(.6);for(let i=0;i<n;i++)K.add('plank',a+p/2+i*(p+a),-.27,{hw:p/2,wait:.75-q*.5});K.bone(w/2,.9);K.pit(w,0);K.go(.6);K.flat(1.4)},
+ geyser(K,q){const n=q<.35?1:q<.75?2:3;K.flat(2.4);for(let i=0;i<n;i++){K.add('jet',0,0,{H:3.4,T:3.2-q*.6,p:4-i*.75});if(i===n-1)K.bone(n>1?-2:2);K.flat(4)}},
+ spinner(K,q){K.flat(3.4);const n=q<.5?1:2;for(let i=0;i<n;i++)K.add('drop',0,3.15-q*.4,{r:1.75,w:.95+q*.8,p:i*1.1,hub:!i});K.bone(0,.8);K.flat(3.6)},
+ loop(K,q){K.flat(2);K.add('boost',0,0,{w:4.6});K.flat(6-q);K.add('loop',0,0,{r:2.5});K.bone(0,3.8);K.flat(5.5)},
+ isles(K,q){const g=2+q*1.1,w=4,W=g*2+w;K.go(3,.6);K.go(.9,.1);K.add('isle',g,-.25,{w});K.bone(W/2,.7);K.pit(W,-.45);K.go(.9);K.go(3,-.25)},
+ port(K,q){K.flat(3.4);K.add('gate2',0,1,{to:5.4,up:q>.5?1.6:.1});K.go(1.6);K.go(.3,4.6);K.go(1.2);K.go(.3,-4.6);K.go(2);K.bone(2);K.flat(3.4)},
+ leap(K,q){const w=2+q*1.1;K.flat(2.4);K.add('pad',0,0,{w:1.5,v:sq(20*(w+1.35))});K.flat(1.5);K.go(1.3);K.go(.2,w);K.go(.8);K.bone(1.2,.9);K.go(3.4)},
+ slide(K,q){K.go(1.5);K.go(10,-4-q*2);K.bone();K.go(3)},
+ bowl(K,q){const a=2+q*1.6;K.go(1);K.go(4.6,-a);K.go(1.6);K.bone();K.go(1.6);K.go(5.2,a);K.go(1)}
+};
+const sq=Math.sqrt;
+// The lie of the land for stages on one deck: wanted height at q, 0 to 1 along the way.
+const SHAPES={down:q=>-22*q,up:q=>14*q,peak:q=>13*sin(PI*q),valley:q=>-11*sin(PI*q),wave:q=>4.5*sin(PI*4*q),stairs:q=>2.6*Math.floor(q*5.5),stay:(q,h)=>h};
+function mix(d){
+ const decks=d.decks,n=decks.length,links=d.links||'',H=d.H||8,seed=d.seed||1,W=d.fetch?0:(LEN+3.1)/n;
+ const lv=d.lv||[0];if(!d.lv)for(let i=1;i<n;i++)lv[i]=lv[i-1]+(links[i-1]==='l'?1:links[i-1]==='c'?-1:1);
+ const low=Math.min(...lv),dir=[1];for(let i=1;i<n;i++)dir[i]=links[i-1]==='p'?dir[i-1]:-dir[i-1];
+ const o={ground:[],islands:[],sparks:[],water:[],pools:[],wind:[],ice:[],boost:[],pads:[],movers:[],jets:[],loops:[],portals:[],gates:[],hubs:[]};
+ let total=W;const S=d.fetch||0; // fetch: ride S metres left for the key, then everything back to the right
+ if(S)total=LEN-S+2.6+3.4; // start stands at u=S+2.6, the key at 2.6
+ const fill=(K,parts,a,b,k0,shape)=>{ // lay parts between u=a and u=b with equal spaces
+  const meas=parts.map(([k,q],i)=>{const T=strip(K.deep);PARTS[k](T,q,rng(seed*97+k0+i));return T.u}),room=b-a-meas.reduce((x,y)=>x+y,0),r=rng(seed*31+k0+5),wt=[.75,...parts.slice(1).map(()=>.6+r()*.9),.75],ws=wt.reduce((x,y)=>x+y),sp=room/(parts.length+1);let at=0;
+  if(sp<1.2)throw Error((d.name||'mix')+': '+parts.map(p=>p[0])+' too long by '+(1.2*(parts.length+1)-room).toFixed(1));
+  const land=SHAPES[shape];
+  const rest=()=>{const d=1.2+(room-1.2*wt.length)*wt[at]/ws;at++;let dh=(land?at===wt.length&&shape!=='stay'?K.h:land((K.u+d-a)/(b-a),K.h):0)-K.h;dh=Math.max(-.62*d,Math.min(.5*d,dh));if(Math.abs(dh)>.01&&d>2){K.go(.6);K.go(d-1.2,dh);K.go(.6)}else if(Math.abs(dh)>.01)K.go(d,dh);else K.flat(d)};
+  rest();parts.forEach(([k,q],i)=>{PARTS[k](K,q,rng(seed*97+k0+i));rest()});if(!land)K.h=0};
+ const parse=t=>t.split(' ').filter(Boolean).map(p=>{const[k,q]=p.split(':');return[k,+(q||0)]});
+ const X=(i,u)=>dir[i]>0?u:total-u,Y=i=>(lv[i]-low)*H,st=[];
+ decks.forEach((t,i)=>{const K=strip(lv[i]===low&&n===1||d.deep),arr=i?links[i-1]:'s',lea=i<n-1?links[i]:'g',floor=lv[i]===low,att=floor?'b':arr==='c'||lea==='c'?'s':'e',sw=att!=='e',ew=att!=='s';
+  let a=5,b=total-7;
+  if(arr==='c'){K.pts.push([-3,9],[-2.6,4.6],[-1,1.9],[2.2,.45],[6,0]);K.u=a=6}
+  else if(arr==='l'){K.pts.push([2.3,0],[2.9,0]);K.u=2.9;a=4}
+  else if(sw){K.pts.push([-3,5],[-2.5,0],[-1.6,0],[4,0]);K.u=4}
+  else{K.pts.push([-2.4,2],[-2,2],[-1.6,0],[-.8,0],[4,0]);K.u=4}
+  if(lea==='c')b=total-10;else if(lea==='l')b=total-4.2;else if(lea==='p')b=total-5;
+  if(S){K.go(S-3);K.u=4+S-3;K.pts.pop();const M=strip(K.deep);M.u=4;fill(M,parse(d.key0||'hills:0'),4,S-2,50);K.pts.push(...M.pts);M.pits.forEach(p=>K.pits.push(p));K.it.push(...M.it);K.u=S-2;K.h=0;a=S+2.6+5;K.pts.push([S,0],[a,0]);K.u=a}
+  if(K.u<a)K.go(a-K.u);
+  fill(K,parse(t),a,b,i*20,d.shape);const E=K.h;
+  const e=total;
+  if(lea==='c')K.pts.push([e-9.2,0],[e-8,-.5],[e-7.4,-1.1]);
+  else if(lea==='l')K.pts.push([e-2.9,0],[e-2.3,0],[e-2.2,-.8],[e+2,-.8],[e+2.7,-.8],[e+3,4]);
+  else if(ew)K.pts.push([e-2,E],[e+2,E],[e+2.6,E],[e+3,E+5]);
+  else K.pts.push([e-1.7,0],[e-.9,0],[e-.5,2],[e,2]);
+  if(i===n-1)o.end=E;
+  if(lea==='l'){const m={u:e-.35};o.movers.push({x:X(i,m.u),y:Y(i)-.26,hw:2.3,lift:H,T:3.4})}
+  if(lea==='p')o.portals.push([X(i,e-3),Y(i)+1,X(i+1,3),Y(i+1)+1.1]);
+  // which side of the shaft each deck hangs on
+  st.push({K,sw,ew,i});
+  const f=dir[i],y0=Y(i);
+  for(const q of K.it){const x=X(i,q.u),y=y0+q.h,span=w=>f>0?[x,x+w]:[x-w,x];
+   if(q.k==='bone')o.sparks.push([x,y,1]);
+   else if(q.k==='pool'){const x2=X(i,q.u2);o.pools.push([Math.min(x,x2),Math.max(x,x2),y,lv[i]===low?0:y-1.2])}
+   else if(q.k==='drop'){o.water.push([x,y,1,{ax:q.ax||0,ay:q.ay||0,r:q.r||0,w:q.w||1,p:q.p||0}]);if(q.hub)o.hubs.push([x,y,o.water.length-1])}
+   else if(q.k==='roof'){const[a,b]=span(q.w);o.islands.push([[a,y+.35],[a+.9,y],[b-.9,y],[b,y+.35],[b-.5,y+1.3],[a+.5,y+1.3]])}
+   else if(q.k==='isle'){const[a,b]=span(q.w);o.islands.push([[a,y-.12],[a+.35,y],[b-.35,y],[b,y-.12],[b-.5,y-.8],[a+.5,y-.8]])}
+   else if(q.k==='wind'){const[a,b]=span(q.w);o.wind.push([a,y,b,y+q.H,q.ax*f,q.ay])}
+   else if(q.k==='ice'){const[a,b]=span(q.w);o.ice.push([a,y,b,y+q.H])}
+   else if(q.k==='boost'){const[a,b]=span(q.w);o.boost.push([a,y-1,b,y+2.5,f])}
+   else if(q.k==='pad'){const[a,b]=span(q.w);o.pads.push([a,b,y,q.v])}
+   else if(q.k==='raft')o.movers.push({x,y,hw:q.hw,ax:q.ax,w:q.w,p:-PI/2*f});
+   else if(q.k==='plank')o.movers.push({x,y,hw:q.hw,wait:q.wait});
+   else if(q.k==='jet')o.jets.push([x,y,q.H,q.T,q.p]);
+   else if(q.k==='loop')o.loops.push([x,y+q.r,q.r,f]);
+   else if(q.k==='gate2')o.portals.push([x,y,X(i,q.u+q.to),y+q.up])}
+ });
+ if(S){const y=Y(0);o.gates.push([S+5.4,y,4.6,0]);o.sparks.unshift([2.6,y+.95,1])}
+ // one outline: down the left side, along the floor, up the right side
+ const side=s=>{const{K,i}=s,pts=K.pts.map(p=>[X(i,p[0]),Y(i)+p[1]]);if(dir[i]<0)pts.reverse();return pts};
+ const under=s=>{const{K,i}=s,y=Y(i),p=K.pts,a=p[0][0],b=p[p.length-1][0],q=[];for(const[c,e]of K.pits)q.push([c-.7,-1.5],[c+.1,-3.1],[e-.1,-3.1],[e+.7,-1.5]);
+  const l=[[s.sw?-3:a+.3,-1.5],...q,[s.ew?total+3:b-.5,-1.5]].map(v=>[X(i,v[0]),y+v[1]]);if(dir[i]<0)l.reverse();return l};
+ const wall=(s,left)=>left===(dir[s.i]>0)?s.sw:s.ew,up=[...st].sort((a,b)=>lv[b.i]-lv[a.i]),top=Y(up[0].i)+14+Math.max(0,...st[0].K.pts.map(p=>p[1]));
+ o.ground.push([-3,top]);
+ for(const s of up)if(lv[s.i]!==low&&wall(s,true))o.ground.push(...side(s),...under(s).reverse());
+ o.ground.push(...side(up[up.length-1]));
+ for(const s of up.reverse())if(lv[s.i]!==low&&!wall(s,true))o.ground.push(...under(s).reverse(),...side(s));
+ o.ground.push([total+3,top]);
+ const last=n-1,sx=S?S+2.6:1.5;
+ return{...o,start:[sx,Y(0)],goal:[X(last,total-1.6),Y(last)+o.end+1.05,1],W:total,H,flow:decks.map((_,i)=>({y:Y(i),dir:dir[i]})),fetch:S}}
+// Random recipe for a random track. t, 0 to 1, is how hard it should be.
+function recipe(seed,t){const r=rng(seed+7),kind=r()<.4?0:r()<.75?1:2,links=['','c','cc','l','p','pc','lp'][kind?1+(r()*6|0):0],n=links.length+1,per=[7,3,2][n-1],easy=['hills','dune','whoops','steps','gap','bob'],hard=['jump','hurdle','tunnel','gale','ice','crumble','geyser','spinner','raft'];if(n===1)hard.push('loop','spring','isles','port','bowl');
+ let bag=[];const pick=()=>{if(!bag.length){bag=[...hard];if(t<.7)bag.push(...easy)}return bag.splice(r()*bag.length|0,1)[0]};
+ return{decks:Array.from({length:n},()=>Array.from({length:per},()=>pick()+':'+Math.max(0,Math.min(1,t+(r()-.5)*.4)).toFixed(2)).join(' ')),links,lv:{'pc':[0,2,1],'lp':[0,1,2],'p':[1,0]}[links],seed,...(r()<.15&&{g:5.5})}}
 function round(pts,closed){
  for(let k=0;k<3;k++){const o=[],n=pts.length;if(!closed)o.push(pts[0]);
   for(let i=0;i<(closed?n:n-1);i++){const a=pts[i],b=pts[(i+1)%n];
@@ -214,67 +263,84 @@ function round(pts,closed){
 // Ground is filed in 2 m squares, so only nearby pieces are checked.
 const cell=(cx,cy)=>cx*4096+cy;
 function build(d){
- if(d.seed)d={...d,...(d.seed>=2000?obstacles:d.seed>=1000?zigzag:gen)(d.seed,d.d)};
- const ground=round(d.ground),islands=(d.islands||[]).map(p=>round(p,true)),cells=new Map();
- const add=(a,b)=>{const s=[a[0],a[1],b[0]-a[0],b[1]-a[1]];s.push(s[2]*s[2]+s[3]*s[3]);
+ if(d.rnd!==undefined)d={...d,...recipe(d.seed,d.rnd)};
+ d={...d,...mix(d)};
+ const ground=round(d.ground),islands=d.islands.map(p=>round(p,true)),cells=new Map();
+ const add=(a,b)=>{const s=[a[0],a[1],b[0]-a[0],b[1]-a[1]];s.push(s[2]*s[2]+s[3]*s[3]);if(!s[4])return;
   const lo=Math.floor((Math.min(a[0],b[0])-.6)/2),hi=Math.floor((Math.max(a[0],b[0])+.6)/2);
   const bl=Math.floor((Math.min(a[1],b[1])-.6)/2),bh=Math.floor((Math.max(a[1],b[1])+.6)/2);
   for(let c=lo;c<=hi;c++)for(let e=bl;e<=bh;e++){const k=cell(c,e);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(s)}};
  for(let i=1;i<ground.length;i++)add(ground[i-1],ground[i]);
  for(const p of islands)p.forEach((a,i)=>add(a,p[(i+1)%p.length]));
- const gy=x=>{for(let i=1;i<ground.length;i++){const a=ground[i-1],b=ground[i];if(x>=a[0]&&x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/((b[0]-a[0])||1)}return 0};
- const at=p=>typeof p==='number'?[p,gy(p)+1]:p[2]?[p[0],p[1]]:[p[0],gy(p[0])+p[1]];
- return{...d,ground,islands,cells,gy,sparks:d.sparks.map(at),goal:at(d.goal),pools:d.pools||[],wind:d.wind||[],
-  water:(d.water||[]).map(p=>({x:p[0],y:p[2]?p[1]:gy(p[0])+p[1],ax:0,ay:0,w:1,p:0,...p[3]}))}}
-const drop=(w,t)=>{const s=Math.sin(t*w.w+w.p);return[w.x+w.ax*s,w.y+w.ay*s]};
-function spawn(L){const x=L.start.length?L.start[0]:L.start,gy=q=>L.start.length?L.start[1]:L.gy(q),y=gy(x)+R-AY;
- return{x,y,a:0,vx:0,vy:0,w:0,dir:1,t:0,got:0,dead:0,won:0,hit:0,air:0,
-  wh:[-AX,AX].map(o=>({x:x+o,y:gy(x+o)+R,vx:0,vy:0,w:0,a:0,on:0}))}}
-const clone=s=>({...s,wh:[{...s.wh[0]},{...s.wh[1]}]});
-const headAt=s=>{const c=Math.cos(s.a),n=Math.sin(s.a),hx=HEAD[0]*s.dir,hy=HEAD[1];return[s.x+hx*c-hy*n,s.y+hx*n+hy*c]};
+ return{...d,g:d.g||G,ground,islands,cells,water:d.water.map(p=>({x:p[0],y:p[1],...p[3]}))}}
+const drop=(w,t)=>{const a=t*w.w+w.p;return w.r?[w.x+w.r*sin(a),w.y+w.r*cos(a)]:[w.x+w.ax*sin(a),w.y+w.ay*sin(a)]};
+// Moving platforms: where one is and how fast it goes. k is its number; s.on[k] is when it was first touched.
+const mover=(m,s,k)=>{const t=s.t,h=s.on[k];
+ if(m.lift){if(!h)return[m.x,m.y,0,0];const a=Math.max(0,t-h-.5)*PI/m.T;return[m.x,m.y+m.lift*.5*(1-cos(a)),0,a?m.lift*.5*sin(a)*PI/m.T:0]}
+ if(m.wait!==undefined){if(!h||t<h+m.wait)return[m.x,m.y,0,0];const q=t-h-m.wait;return[m.x,m.y-6*q*q,0,-12*q]}
+ const a=t*m.w+m.p;return[m.x+m.ax*sin(a),m.y,m.ax*m.w*cos(a),0]};
+// Geysers: how high the water stands, 0 while it rests.
+const jet=(j,t)=>{let q=(t+j[4])/j[3];q-=Math.floor(q);return q<.52?0:j[2]*Math.min(1,(q-.52)/.08,(1-q)/.08)};
+function spawn(L){const x=L.start[0],y=L.start[1]+R-AY;
+ return{x,y,a:0,vx:0,vy:0,w:0,dir:1,t:0,got:0,dead:0,won:0,hit:0,air:0,on:L.movers.map(()=>0),sp:-1,tp:0,
+  wh:[-AX,AX].map(o=>({x:x+o,y:L.start[1]+R,vx:0,vy:0,w:0,a:0,on:0,lp:0}))}}
+const clone=s=>({...s,on:s.on.slice(),wh:[{...s.wh[0]},{...s.wh[1]}]});
+const headAt=s=>{const c=cos(s.a),n=sin(s.a),hx=HEAD[0]*s.dir,hy=HEAD[1];return[s.x+hx*c-hy*n,s.y+hx*n+hy*c]};
 // i: {gas,brake,lean} where lean is 1 for left (counter-clockwise) and -1 for right
 function step(s,L,i){
  if(s.dead||s.won)return;
- const co=Math.cos(s.a),sn=Math.sin(s.a);let fx=0,fy=-G*MC,tq=0;s.hit=0;
- const blow=(x,y)=>{let ax=0,ay=0;for(const w of L.wind)if(x>w[0]&&x<w[2]&&y>w[1]&&y<w[3]){ax+=w[4];ay+=w[5]}return[ax,ay]};
- const b=blow(s.x,s.y);fx+=b[0]*MC;fy+=b[1]*MC;
- if(b[0]||b[1]){fx-=s.vx*.35*MC;fy-=s.vy*.55*MC}
- s.wh.forEach((h,k)=>{
-  const ox=(k?AX:-AX),ax=ox*co-AY*sn,ay=ox*sn+AY*co;
-  const ex=s.x+ax-h.x,ey=s.y+ay-h.y,e2=ex*ex+ey*ey,K=270*(1+5*e2);
+ const g=L.g,co=cos(s.a),sn=sin(s.a);let fx=0,fy=-g*MC,tq=0;s.hit=0;
+ for(const w of L.wind)if(s.x>w[0]&&s.x<w[2]&&s.y>w[1]&&s.y<w[3]){fx+=w[4]*MC-s.vx*.35*MC;fy+=w[5]*MC-s.vy*.55*MC}
+ for(const b of L.boost)if(s.x>b[0]&&s.x<b[2]&&s.y>b[1]&&s.y<b[3]&&s.vx*b[4]<14.5)fx+=b[4]*24*MC;
+ for(let k=0;k<2;k++){const h=s.wh[k],
+  ox=(k?AX:-AX),ax=ox*co-AY*sn,ay=ox*sn+AY*co;
+  const ex=s.x+ax-h.x,ey=s.y+ay-h.y,e2=ex*ex+ey*ey,Q=270*(1+5*e2);
   const rx=h.x-s.x,ry=h.y-s.y;
-  const px=K*ex+15*(s.vx-s.w*ry-h.vx),py=K*ey+15*(s.vy+s.w*rx-h.vy); // force on wheel
+  const px=Q*ex+15*(s.vx-s.w*ry-h.vx),py=Q*ey+15*(s.vy+s.w*rx-h.vy); // force on wheel
   fx-=px;fy-=py;tq-=rx*py-ry*px;
   let t=0;const drive=(s.dir>0)===(k===0);
   if(i.brake)t=Math.max(-24,Math.min(24,(s.w-h.w)*3));
   else if(i.gas&&drive){const v=-h.w*s.dir;t=-s.dir*17*Math.max(0,Math.min(1,(38-v)/10))}
   tq-=t;h.w+=t/IW*DT;
-  h.vx+=px/MW*DT;h.vy+=(py/MW-G)*DT});
+  h.vx+=px/MW*DT;h.vy+=(py/MW-g)*DT}
  if(i.lean)tq+=i.lean*36*Math.max(0,1-Math.max(0,s.w*i.lean)/6.5);
  tq-=s.w*1.1;
  s.vx+=fx/MC*DT;s.vy+=fy/MC*DT;s.w+=tq/IC*DT;s.x+=s.vx*DT;s.y+=s.vy*DT;s.a+=s.w*DT;s.t+=DT;
  let on=0;
+ // push a wheel out along n and rub it; mu is grip, ux and uy the speed of what it touches
+ const touch=(h,nx,ny,pen,mu,ux,uy)=>{h.x+=nx*pen;h.y+=ny*pen;h.on=on=1;
+  const vn=(h.vx-ux)*nx+(h.vy-uy)*ny;if(vn>=0)return;
+  const e=vn<-2?.2:0,jn=-(1+e)*vn*MW;s.hit=Math.max(s.hit,-vn);h.vx+=jn/MW*nx;h.vy+=jn/MW*ny;
+  const slip=(h.vx-ux)*ny-(h.vy-uy)*nx+h.w*R;let jt=-slip/(1/MW+R*R/IW);const m=mu*jn;jt=jt<-m?-m:jt>m?m:jt;
+  h.vx+=jt/MW*ny;h.vy-=jt/MW*nx;h.w+=jt*R/IW};
+ const hd=headAt(s),mv=L.movers.map((m,k)=>mover(m,s,k));
  for(const h of s.wh){h.x+=h.vx*DT;h.y+=h.vy*DT;h.a+=h.w*DT;h.on=0;
-  for(const g of L.cells.get(cell(Math.floor(h.x/2),Math.floor(h.y/2)))||[]){
-   let u=((h.x-g[0])*g[2]+(h.y-g[1])*g[3])/g[4];u=u<0?0:u>1?1:u;
-   let nx=h.x-g[0]-u*g[2],ny=h.y-g[1]-u*g[3],d=Math.hypot(nx,ny);
-   if(d>=R||d<1e-6)continue;nx/=d;ny/=d;h.x+=nx*(R-d);h.y+=ny*(R-d);h.on=on=1;
-   const vn=h.vx*nx+h.vy*ny;if(vn>=0)continue;
-   const e=vn<-2?.2:0,jn=-(1+e)*vn*MW;s.hit=Math.max(s.hit,-vn);h.vx+=jn/MW*nx;h.vy+=jn/MW*ny;
-   const slip=h.vx*ny-h.vy*nx+h.w*R;let jt=-slip/(1/MW+R*R/IW);const m=1.5*jn;jt=jt<-m?-m:jt>m?m:jt;
-   h.vx+=jt/MW*ny;h.vy-=jt/MW*nx;h.w+=jt*R/IW}}
+  let mu=1.5;for(const z of L.ice)if(h.x>z[0]&&h.x<z[2]&&h.y>z[1]&&h.y<z[3])mu=.13;
+  for(const q of L.cells.get(cell(Math.floor(h.x/2),Math.floor(h.y/2)))||[]){
+   let u=((h.x-q[0])*q[2]+(h.y-q[1])*q[3])/q[4];u=u<0?0:u>1?1:u;
+   const nx=h.x-q[0]-u*q[2],ny=h.y-q[1]-u*q[3],d=hyp(nx,ny);
+   if(d>=R||d<1e-6)continue;touch(h,nx/d,ny/d,R-d,mu,0,0)}
+  // platforms are bars with round ends
+  for(let k=0;k<mv.length;k++){const m=L.movers[k],p=mv[k],b=m.hw-.25,dx=h.x-p[0];if(dx<-b-1||dx>b+1)continue;const nx=dx-(dx<-b?-b:dx>b?b:dx),ny=h.y-p[1],d=hyp(nx,ny);
+   if(d>=R+.25||d<1e-6)continue;touch(h,nx/d,ny/d,R+.25-d,1.5,p[2],p[3]);if(!s.on[k])s.on[k]=s.t}
+  for(const q of L.gates){if(s.got>>q[3]&1)continue;const y=h.y<q[1]?q[1]:h.y>q[1]+q[2]?q[1]+q[2]:h.y,nx=h.x-q[0],ny=h.y-y,d=hyp(nx,ny);if(d>=R+.2||d<1e-6)continue;touch(h,nx/d,ny/d,R+.2-d,.5,0,0)}
+  // Loop: a wheel first rides the far half, then past the top the near half, so it can leave at the bottom.
+  for(const q of L.loops){const dx=h.x-q[0],dy=h.y-q[1],d=hyp(dx,dy);if(d>q[2]+.12){if(d<q[2]+4)h.lp=dx>0?1:0;continue}if(dy>0)h.lp=dx<0?1:0;if(d>q[2]-R&&(h.lp?dx<0:dx>0))touch(h,-dx/d,-dy/d,d-q[2]+R,1.5,0,0)}
+  for(const p of L.pads)if(h.on&&h.x>p[0]&&h.x<p[1]&&Math.abs(h.y-p[2]-R)<.25&&s.t>s.sp+.5){const v=p[3]*sq(g/10);s.sp=s.t;s.vy=v;s.w*=.35;for(const w of s.wh)w.vy=v}}
  s.air=on?0:s.air+DT;
- const hd=headAt(s);
- for(const g of L.cells.get(cell(Math.floor(hd[0]/2),Math.floor(hd[1]/2)))||[]){let u=((hd[0]-g[0])*g[2]+(hd[1]-g[1])*g[3])/g[4];u=u<0?0:u>1?1:u;
-  if(Math.hypot(hd[0]-g[0]-u*g[2],hd[1]-g[1]-u*g[3])<HR)s.dead=1}
- const parts=[[hd[0],hd[1],HR],[s.wh[0].x,s.wh[0].y,R],[s.wh[1].x,s.wh[1].y,R]];
+ for(const q of L.cells.get(cell(Math.floor(hd[0]/2),Math.floor(hd[1]/2)))||[]){let u=((hd[0]-q[0])*q[2]+(hd[1]-q[1])*q[3])/q[4];u=u<0?0:u>1?1:u;
+  if(hyp(hd[0]-q[0]-u*q[2],hd[1]-q[1]-u*q[3])<HR)s.dead=1}
+ for(let k=0;k<mv.length;k++){const b=L.movers[k].hw-.25,dx=hd[0]-mv[k][0];if(hyp(dx-(dx<-b?-b:dx>b?b:dx),hd[1]-mv[k][1])<HR+.25)s.dead=1}
+ const parts=[[hd[0],hd[1],HR],[s.wh[0].x,s.wh[0].y,R],[s.wh[1].x,s.wh[1].y,R]],all=2**L.sparks.length-1,wet=L.water.map(w=>drop(w,s.t)),up=L.jets.map(j=>jet(j,s.t));
  for(const p of parts){
-  for(const q of L.pools)if(p[0]>q[0]&&p[0]<q[1]&&p[1]-p[2]<q[2]-.1)s.dead=2;
-  for(const w of L.water){const o=drop(w,s.t);if(Math.hypot(p[0]-o[0],p[1]-o[1])<p[2]+.42)s.dead=2}
-  L.sparks.forEach((o,k)=>{if(!(s.got>>k&1)&&Math.hypot(p[0]-o[0],p[1]-o[1])<p[2]+.38)s.got|=1<<k});
-  if(s.got===(1<<L.sparks.length)-1&&Math.hypot(p[0]-L.goal[0],p[1]-L.goal[1])<p[2]+.6)s.won=1}
- if(s.y<-30)s.dead=1}
-return{DT,R,AX,AY,HEAD,LEVELS,POOL,build,spawn,clone,step,headAt,drop}})();
+  for(const q of L.pools)if(p[0]>q[0]&&p[0]<q[1]&&p[1]-p[2]<q[2]-.1&&p[1]>q[2]-3)s.dead=2;
+  for(const o of wet)if(hyp(p[0]-o[0],p[1]-o[1])<p[2]+.42)s.dead=2;
+  for(let k=0;k<up.length;k++){const j=L.jets[k];if(up[k]>.3&&Math.abs(p[0]-j[0])<p[2]+.28&&p[1]-p[2]<j[1]+up[k]&&p[1]>j[1])s.dead=2}
+  for(let k=0;k<L.sparks.length;k++){const o=L.sparks[k];if(!(s.got>>k&1)&&hyp(p[0]-o[0],p[1]-o[1])<p[2]+.42)s.got|=1<<k}
+  if(s.got===all&&hyp(p[0]-L.goal[0],p[1]-L.goal[1])<p[2]+.6)s.won=1}
+ for(const p of L.portals)if(hyp(s.x-p[0],s.y-p[1])<.85){const dx=p[2]-p[0],dy=p[3]-p[1];s.x+=dx;s.y+=dy;s.tp++;const f=Math.min(1,5.5/Math.max(.1,hyp(s.vx,s.vy)));s.vx*=f;s.vy*=f;s.w*=f;for(const w of s.wh){w.x+=dx;w.y+=dy;w.vx*=f;w.vy*=f;w.w*=f}break}
+ if(s.y<-55)s.dead=1}
+return{DT,R,AX,AY,HEAD,LEN,LEVELS,POOL,build,spawn,clone,step,headAt,drop,mover,jet,recipe}})();
 /*SIM-END*/
 </script>
 <script>
@@ -330,7 +396,7 @@ function engine(dt){if(!ac||ac.state!=='running')return;const on=mode==='play'&&
 
 // ---- times and leaderboards ----
 const same=(a,b)=>a.toLowerCase()===b.toLowerCase(),good=r=>r&&typeof r.n==='string'&&typeof r.k==='string'&&Number.isFinite(r.t)&&r.t>0;
-const keyOf=k=>k==='r2'?'2':k==='r1026'?'z1026':typeof k==='string'?k:SIM.LEVELS[k].key;
+const keyOf=k=>typeof k==='string'?k:SIM.LEVELS[k].key;
 const mine=k=>local.find(r=>r.k===keyOf(k)&&same(r.n,player))?.t;
 function board(k){k=keyOf(k);const m=new Map();for(const r of[...local.map(r=>({...r,id:'me'})),...shared]){if(r.k!==k)continue;const id=r.id+'/'+r.n.toLowerCase(),o=m.get(id);if(!o||r.t<o.t)m.set(id,r)}return[...m.values()].sort((a,b)=>a.t-b.t)}
 function record(k,t){k=keyOf(k);const o=local.find(r=>r.k===k&&same(r.n,player));if(o){if(t>=o.t)return;o.t=t;o.n=player}else local.push({n:player,k,t});store.set(TIMES,local);push()}
@@ -388,7 +454,7 @@ let sending=false;
 async function shareGhosts(){if(!db0||!uid||!mineLoaded||!canWrite||sending)return;sending=true;const sent=store.get(SENT)||{};
  try{for(const k of new Set(local.map(r=>r.k))){const b=local.filter(r=>r.k===k).sort((a,c)=>a.t-c.t)[0],r=myGhost(b.n,k),tag=uid+'/'+k;if(!goodRide(r)||Math.abs((r.length-1)/20-b.t)>=.2||sent[tag]<=b.t)continue;
   await db0.doc('ghosts/'+uid+'/tracks/'+k).set({n:b.n,t:b.t,r:JSON.stringify(r)});shelf.delete(uid+'/'+k);sent[tag]=b.t;store.set(SENT,sent)}}catch{}sending=false}
-function ghostPose(t){const r=ghost.r,p=Math.min(t*20,r.length-1),i=Math.min(p|0,r.length-2),f=p-i,a=r[Math.max(0,i-1)],b=r[i],c=r[i+1],e=r[Math.min(r.length-1,i+2)];
+function ghostPose(t){const r=ghost.r,p=Math.min(t*20,r.length-1),i=Math.min(p|0,r.length-2),far=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])>2.5,b=r[i],c=far(b,r[i+1])?b:r[i+1],a0=r[Math.max(0,i-1)],a=far(a0,b)?b:a0,e0=r[Math.min(r.length-1,i+2)],e=far(e0,c)?c:e0,f=p-i; // no smoothing across a portal
  // Catmull-Rom curve through the samples, so movement is smooth between them
  const v=j=>b[j]+.5*f*(c[j]-a[j]+f*(2*a[j]-5*b[j]+4*c[j]-e[j]+f*(3*(b[j]-c[j])+e[j]-a[j])));
  return{x:v(0),y:v(1),a:v(2),dir:f<.5?b[3]:c[3],vx:(c[0]-b[0])*20,vy:(c[1]-b[1])*20,wh:[{x:v(4),y:v(5),a:-v(4)/SIM.R},{x:v(6),y:v(7),a:-v(6)/SIM.R}]}}
@@ -401,26 +467,32 @@ function drawGhost(d){const b=ghostPose(s.t),z=d*cam.z,n=Math.ceil(5*z);if(gc.wi
 
 // ---- flow ----
 const isRandom=()=>typeof lv==='string';
-function randomTrack(){let p;do p=SIM.POOL[Math.random()*SIM.POOL.length|0];while('r'+p[0]===lv);load('r'+p[0]);play()}
+function randomTrack(){let p;do p=SIM.POOL[Math.random()*SIM.POOL.length|0];while('m'+p[0]===lv);load('m'+p[0]);play()}
 function askName(){mode='menu';$('panel').classList.remove('menu','done');$('ttl').textContent='Woof Wheelie';$('msg').textContent=web?'Who is riding? Everyone can see your name, times and ghost on the leaderboard, so a nickname is fine.':'Who is riding? Your name goes on the leaderboard for each track.';$('who').hidden=false;$('more').hidden=true;$('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;document.querySelector('header').hidden=true;$('player').value=player;$('player').focus({preventScroll:true})}
 $('who').onsubmit=e=>{e.preventDefault();const v=$('player').value.trim().replace(/\s+/g,' ').slice(0,16);if(!v){$('msg').textContent='Type a name to start.';$('player').focus();return}player=v;store.set('player',v);if(web)store.set('publicOk',true);sound();load(lv);menu();sync()};
 function menu(){mode='menu';panel('Woof Wheelie','Collect every bone, then ride home.',[['Ride',()=>{reset(true);play()}],['Random track',randomTrack]],['list','rider','top','extra'])}
 $('rename').onclick=()=>askName();
-function load(n){lv=n;const p=typeof n==='string'&&SIM.POOL.find(q=>'r'+q[0]===n);L=SIM.build(p?{name:'Track '+p[0],hint:'Random track. Expect anything.',seed:p[0],d:p[1]}:SIM.LEVELS[n]);ghost=null;decorate();reset(true);refresh()}
-function decorate(){const G=L.ground,a=G[0][0],z=G[G.length-1][0],tops=x=>{const o=[];for(let i=1;i<G.length;i++){const p=G[i-1],q=G[i];if(q[0]>p[0]&&x>=p[0]&&x<q[0])o.push([p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]),Math.abs((q[1]-p[1])/(q[0]-p[0]))])}return o};
+function load(n){lv=n;const p=typeof n==='string'&&SIM.POOL.find(q=>'m'+q[0]===n);L=SIM.build(p?{name:'Track '+p[0],hint:'Random track. Expect anything.',seed:p[0],rnd:p[1]}:SIM.LEVELS[n]);ghost=null;decorate();reset(true);refresh()}
+const runs=L=>{ // the ground lines under ice and boost pads, as evenly spaced points in riding direction
+ const lines=[L.ground,...L.islands],find=(x1,y1,x2,y2)=>{let best=[];for(const G of lines){let run=[];const end=()=>{if(run.length>best.length)best=run;run=[]};
+   for(let i=1;i<G.length;i++){const a=G[i-1],b=G[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.3));for(let j=0;j<n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;if(x>=x1&&x<=x2&&y>=y1&&y<=y2)run.push([x,y]);else end()}}end()}
+  return best.length&&best[0][0]>best[best.length-1][0]?best.reverse():best};
+ L.iceRuns=L.ice.map(q=>find(...q)).filter(p=>p.length>1);
+ L.boostRuns=L.boost.map(q=>({p:find(q[0],q[1],q[2],q[3]),f:q[4]})).filter(b=>b.p.length>1)};
+function decorate(){runs(L);const G=L.ground,a=G[0][0],z=G[G.length-1][0],tops=x=>{const o=[];for(let i=1;i<G.length;i++){const p=G[i-1],q=G[i];if(q[0]>p[0]&&x>=p[0]&&x<q[0])o.push([p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]),Math.abs((q[1]-p[1])/(q[0]-p[0]))])}return o};
  L.tufts=[];L.stones=[];for(let x=Math.ceil(a+2);x<z-2;x+=.5)tops(x).forEach(([y,k],i)=>{if(k<1&&rnd(x*7+i*31)>=.5)L.tufts.push([x,y])});
  for(let x=Math.ceil(a+3);x<z-3;x++)if(rnd(x)>=.45){const y=[x-1,x,x+1].flatMap(tops).map(q=>q[0]);if(y.length)L.stones.push([x,Math.min(...y)-1.1-rnd(x+9)*3])}}
 function reset(snap){turned=false;back=0;s=SIM.spawn(L);acc=0;dead=0;bits=[];rec=[];face=gface=1;pickGhost();if(snap){cam.x=s.x;cam.y=s.y+1}
  $('name').textContent=L.name;setHint();hud()}
-function hud(){$('time').textContent=fmt(s.t);let n=0;L.sparks.forEach((_,k)=>n+=s.got>>k&1);
- $('left').textContent=n<L.sparks.length?`Bones ${n}/${L.sparks.length}`:'Go home!';const lost=back>.35&&!turned&&!s.dead;if(lost)$('hintText').textContent=touchy?'Rolling backwards? Tap Turn.':'Rolling backwards? Press Space to turn around.';$('hint').classList.toggle('gone',s.t>4&&!s.dead&&!lost)}
+function hud(){$('time').textContent=fmt(s.t);let n=0;const kk=L.fetch?1:0,m=L.sparks.length-kk;L.sparks.forEach((_,k)=>n+=k>=kk?s.got>>k&1:0);
+ $('left').textContent=kk&&!(s.got&1)?'Find the key!':n<m?`Bones ${n}/${m}`:'Go home!';const lost=back>.35&&!turned&&!s.dead;if(lost)$('hintText').textContent=touchy?'Rolling backwards? Tap Turn.':'Rolling backwards? Press Space to turn around.';$('hint').classList.toggle('gone',s.t>4&&!s.dead&&!lost)}
 function panel(t,m,acts,parts=[]){for(const k of['list','rider','top','extra'])$(k).hidden=!parts.includes(k);$('panel').classList.toggle('menu',parts.includes('extra'));$('panel').classList.toggle('done',parts.length===1&&parts[0]==='top');$('riderName').textContent=player;showKeys();document.querySelector('header').hidden=true;$('ttl').textContent=t;$('msg').textContent=m;$('acts').replaceChildren(...acts.map(([x,f])=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{sound();f()};return b}));
  $('who').hidden=true;$('more').hidden=false;
  $('panel').hidden=false;$('pads').hidden=true;$('hint').hidden=true;showBoard();showList();$('panel').scrollTop=0;$('acts').firstChild.focus({preventScroll:true})}
 // Phone: right side is gas, left side is brake, buttons above Brake turn and lean.
 let touchy=matchMedia('(pointer:coarse)').matches,wide=false;
 addEventListener('pointerdown',e=>{touchy=e.pointerType==='touch'},true);
-function phoneText(h){return touchy?h.replace('Hold Up to go, Down to brake.','Hold the right side to go, the left to brake.').replace(/press Space/i,'tap Turn'):h}
+function phoneText(h){return touchy?h.replace('Hold Up to go, Down to brake.','Hold the right side to go, the left to brake.').replace(/(press|with) Space/i,(m,w)=>w==='with'?'with Turn':'tap Turn'):h}
 function setHint(){$('hintText').textContent=touchy&&innerHeight>innerWidth?'Turn your phone sideways for a better view.':L.name+'. '+phoneText(L.hint)}
 function showPads(){$('pads').hidden=!(touchy&&mode==='play')}
 function clearKeys(){for(const k in keys)keys[k]=0;document.querySelectorAll('#pads .on').forEach(b=>b.classList.remove('on'))}
@@ -655,7 +727,7 @@ function backdrop(){const S=scene();
  if(S.flies)for(let i=0;i<16;i++){const x=((rnd(i)*W*1.2-cam.x*14+Math.sin(clock*.6+i*2)*30)%W+W)%W,y=H*(.55+rnd(i+8)*.32)+Math.sin(clock*.9+i)*16,a=calm?.7:.5+.5*Math.sin(clock*2+i*1.7);g.globalAlpha=a*.3;g.fillStyle='#e8ff9a';circ(x,y,8);g.fill();g.globalAlpha=a;circ(x,y,2.2);g.fill()}g.globalAlpha=1}
 function land(){const S=scene();
  const v=W/cam.z/2+3,path=(p,shut)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(shut)g.closePath()};
- for(const q of L.pools){g.fillStyle=S.pool?S.pool[0]:'#2f8f9d';g.fillRect(q[0],-30,q[1]-q[0],q[2]+30);
+ for(const q of L.pools){g.fillStyle=S.pool?S.pool[0]:'#2f8f9d';const low=q[3]?q[3]:-60;g.fillRect(q[0],low,q[1]-q[0],q[2]-low);
   g.beginPath();for(let x=q[0];x<=q[1];x+=.25){const y=q[2]+Math.sin(x*3+clock*2)*.06;x===q[0]?g.moveTo(x,y):g.lineTo(x,y)}g.lineWidth=.12;g.strokeStyle=S.pool?S.pool[1]:'#c9f3ea';g.stroke()}
  const p=L.ground,a=p[0],z=p[p.length-1];path([[a[0]-40,a[1]],...p,[z[0]+40,z[1]],[z[0]+40,-60],[a[0]-40,-60]],true);
  const k=g.createLinearGradient(0,3,0,-9);k.addColorStop(0,S.earth[0]);k.addColorStop(1,S.earth[1]);g.fillStyle=k;g.fill();
@@ -718,37 +790,68 @@ function kennel(){const[x,y]=L.goal,ready=s.got===(1<<L.sparks.length)-1,b=y-1.0
  blob('#d9472f',[x-.95,b+1.33],[x,b+2.1],[x+.95,b+1.33]);
  g.fillStyle='#fff1dc';g.beginPath();g.moveTo(x-.52,b);g.lineTo(x-.52,b+.62);g.arc(x,b+.62,.52,Math.PI,0,true);g.lineTo(x+.52,b);g.fill();g.fillStyle=ready?'#ffd766':'#3a1230';g.beginPath();g.moveTo(x-.42,b);g.lineTo(x-.42,b+.62);g.arc(x,b+.62,.42,Math.PI,0,true);g.lineTo(x+.42,b);g.fill();
  line(.2,'#5a1c43',[x-1.15,b+1.22],[x,b+2.12],[x+1.15,b+1.22]);line(.07,'#8a3f5e',[x-1.12,b+1.29],[x,b+2.18],[x+1.12,b+1.29]);bone(x,b+1.45,.2,0,'#fff1dc')}
+// ---- track machinery ----
+// Where to point: the next bone, or the way off this floor when the bone is on a later one
+function wayTo(t){const F=L.flow,on=y=>{let b=0;F.forEach((f,i)=>{if(f.y<=y+2&&(F[b].y>y+2||f.y>F[b].y))b=i});return b},a=on(s.y);return on(t[1])>a?[F[a].dir>0?L.W-2:2,F[a].y+1]:t}
+const near=(x,m)=>Math.abs(x-cam.x)<W/cam.z/2+(m||4);
+function gadgetsBack(){const S=scene(),t=clock;
+ for(const[x,y,r]of L.loops)if(near(x,6)){for(const a of[-.9,.9])line(.16,S.edge[0],[x+Math.sin(a)*r,y-Math.cos(a)*r],[x+Math.sin(a)*(r+1.1),y-r-.1]);circ(x,y,r+.13);g.lineWidth=.34;g.strokeStyle=S.edge[0];g.stroke();circ(x,y,r+.02);g.lineWidth=.12;g.strokeStyle=S.edge[1];g.stroke();
+  for(let i=0;i<14;i++){const a=i*.4488+(calm?0:t*.9),b=.5+.5*Math.sin(i*1.8+t*4);g.globalAlpha=calm?.8:.35+b*.65;g.fillStyle=['#ffe45e','#ef6a55','#8fe0da'][i%3];circ(x+Math.cos(a)*(r+.17),y+Math.sin(a)*(r+.17),.085);g.fill()}g.globalAlpha=1}
+ for(const[x,y,k]of L.hubs)if(near(x,5)){const w=L.water.filter((q,i)=>i>=k&&q.r&&q.x===x&&q.y===y);for(const q of w){const o=SIM.drop(q,s.t);line(.13,'#35102c',[x,y],o);line(.06,'#fff1dc',[x,y],o)}g.fillStyle='#35102c';circ(x,y,.3);g.fill();g.fillStyle='#ffe45e';circ(x,y,.2);g.fill();g.fillStyle='#ef6a55';circ(x,y,.09);g.fill()}
+ for(const p of L.portals)for(const[x,y,c,e]of[[p[0],p[1],'#8a4dff','#d9c2ff'],[p[2],p[3],'#ff9a2e','#ffe6b8']])if(near(x)){g.save();g.translate(x,y);g.fillStyle='rgba(20,6,40,.82)';g.beginPath();g.ellipse(0,0,.62,1.08,0,0,6.3);g.fill();for(let i=0;i<3;i++){const q=calm?i/3:(t*.6+i/3)%1;g.globalAlpha=1-q*.8;g.beginPath();g.ellipse(0,0,.62*(1-q),1.08*(1-q),0,0,6.3);g.lineWidth=.07;g.strokeStyle=e;g.stroke()}g.globalAlpha=1;g.beginPath();g.ellipse(0,0,.66,1.12,0,0,6.3);g.lineWidth=.17;g.strokeStyle=c;g.stroke();g.lineWidth=.05;g.strokeStyle=e;g.stroke();g.restore()}
+ // geysers: a ring that bubbles before it blows
+ for(const j of L.jets)if(near(j[0])){const h=SIM.jet(j,s.t),x=j[0],y=j[1],q=((s.t+j[4])/j[3]%1+1)%1,hot=scene().pool,[a,b]=hot?['#ff7a1f','#ffe06a']:['#4fc3dc','#e6fffb'];
+  if(h>.05){const top=y+h,k=calm?0:t;g.globalAlpha=.9;g.fillStyle=a;g.beginPath();g.moveTo(x-.24,y-.1);g.quadraticCurveTo(x-.2,y+h*.6,x-.42,top-.1);g.quadraticCurveTo(x,top+.35+Math.sin(k*17)*.08,x+.42,top-.1);g.quadraticCurveTo(x+.2,y+h*.6,x+.24,y-.1);g.fill();g.globalAlpha=1;line(.12,b,[x-.05,y],[x-.05+Math.sin(k*13)*.04,top-.1]);g.fillStyle=b;for(let i=0;i<7;i++){const p=((k*1.7+i/7)%1),z=(rnd(i+3)-.5);circ(x+z*(1.1+p),top+.15-p*p*1.1+Math.abs(z)*.2,.09+.06*rnd(i));g.fill()}}
+  else if(q>.34){g.fillStyle=b;for(let i=0;i<4;i++){const p=((t*2.2+i/4)%1);circ(x+(rnd(i+7)-.5)*.5,y+p*.55,.07*(1-p)+.03);g.fill()}}}
+ for(const q of L.gates)if(near(q[0])){const open=s.got>>q[3]&1;L.lift0=Math.min(1,Math.max(0,(L.lift0||0)+(open?.03:-1)));const x=q[0],y=q[1]+L.lift0*(q[2]+.6),h=q[2];if(L.lift0<1){for(const o of[-.16,.16])line(.12,'#5a4a66',[x+o,y-.2],[x+o,y+h]);for(let i=0;i<5;i++)line(.12,'#8d7ba0',[x-.3,y+.3+i*.95],[x+.3,y+.3+i*.95]);g.fillStyle='#f2b632';g.beginPath();g.roundRect(x-.34,y+1,.68,.6,.1);g.fill();g.beginPath();g.arc(x,y+1.6,.22,0,3.15);g.lineWidth=.11;g.strokeStyle='#f2b632';g.stroke();g.fillStyle='#35102c';circ(x,y+1.34,.1);g.fill();g.fillRect(x-.04,y+1.12,.08,.2)}}}
+function gadgetsFront(){const S=scene(),t=calm?0:clock;
+ for(const p of L.iceRuns)if(near(p[0][0],16)){const go=(w,c,o)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]+o):g.moveTo(q[0],q[1]+o));g.lineWidth=w;g.strokeStyle=c;g.stroke()};g.lineCap='round';g.lineJoin='round';go(.36,'#8fd4f2',-.1);go(.13,'#f2fdff',.03);g.fillStyle='#8fd4f2';for(let i=3;i<p.length-2;i+=5){const l=.25+rnd(p[i][0])*.4;g.beginPath();tri(p[i][0],p[i][1]-.22,.1,-l);g.fill()}}
+ for(const b of L.boostRuns)if(near(b.p[0][0],8)){const p=b.p,n=p.length;g.lineCap='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.lineWidth=.26;g.strokeStyle='#35102c';g.stroke();for(let i=1;i<n-2;i+=3){const[x,y]=p[i],[u,v]=p[i+1],a=Math.atan2(v-y,u-x),o=calm?1:.35+.65*(((b.f>0?1:-1)*-i/8+t*2.4)%1+1)%1;g.save();g.translate(x,y+.24);g.rotate(a);g.scale(b.f,1);g.globalAlpha=o;g.fillStyle='#ffe45e';g.beginPath();g.moveTo(-.22,-.2);g.lineTo(.02,-.2);g.lineTo(.3,.02);g.lineTo(.02,.24);g.lineTo(-.22,.24);g.lineTo(.04,.02);g.fill();g.restore()}g.globalAlpha=1}
+ for(const p of L.pads)if(near(p[0])){const q=Math.max(0,1-(s.t-s.sp)*3),hit=s.sp>=0&&s.x>p[0]-6&&s.x<p[1]+8?q:0,x=(p[0]+p[1])/2,w=(p[1]-p[0])/2,h=.06+hit*.55;g.lineCap='round';for(let i=0;i<4;i++)line(.07,'#b9c3cf',[x-w*.6,p[2]-.1+h*i/4],[x+w*.6,p[2]-.1+h*(i+.5)/4],[x-w*.6,p[2]-.1+h*(i+1)/4]);g.fillStyle='#ef4f45';g.beginPath();g.roundRect(x-w,p[2]-.12+h,w*2,.2,.1);g.fill();g.fillStyle='#fff1dc';for(let i=-1;i<2;i++){circ(x+i*w*.55,p[2]-.02+h,.055);g.fill()}}
+ L.movers.forEach((m,k)=>{if(!near(m.x,9))return;let[x,y]=SIM.mover(m,s,k);const on=s.on[k],w=m.hw;if(y<m.y-30)return;
+  if(m.wait!==undefined){if(on&&s.t<on+m.wait&&!calm)x+=Math.sin(clock*70)*.035;g.save();g.translate(x,y);if(on&&s.t>on+m.wait)g.rotate((s.t-on-m.wait)*(k%2?.6:-.6));g.fillStyle='#8a5a34';g.beginPath();g.roundRect(-w,-.25,w*2,.5,.16);g.fill();g.fillStyle='#c98f52';g.beginPath();g.roundRect(-w,.02,w*2,.23,.11);g.fill();line(.05,'#5a3620',[-w*.35,.24],[-w*.2,.02],[-w*.4,-.2]);line(.05,'#5a3620',[w*.4,.24],[w*.28,.05],[w*.45,-.1]);g.restore();return}
+  if(m.lift){for(const o of[-w+.2,w-.2])line(.07,'rgba(255,255,255,.28)',[m.x+o,m.y],[m.x+o,m.y+m.lift]);g.fillStyle='#4a4f63';g.beginPath();g.roundRect(x-w,y-.25,w*2,.5,.2);g.fill();g.fillStyle='#ffd34f';g.beginPath();g.roundRect(x-w,y+.05,w*2,.2,.1);g.fill();g.fillStyle='#fff1dc';for(const o of[-.8,0,.8]){g.beginPath();tri(x+o,y-.2,.16,.2);g.fill()}return}
+  g.fillStyle='#6b4327';g.beginPath();g.roundRect(x-w,y-.25,w*2,.5,.2);g.fill();for(let i=0;i<4;i++){g.fillStyle=i%2?'#c48a4e':'#d9a164';g.beginPath();g.roundRect(x-w+.04+i*w/2,y-.05,w/2-.07,.3,.1);g.fill()}line(.05,'#fff1dc',[x-w*.7,y-.16],[x+w*.7,y-.16])})}
+function key(x,y){g.save();g.translate(x,y);g.rotate(.5+(calm?0:Math.sin(clock*1.6)*.25));for(const[c,k]of[['#7a2b4c',.12],['#ffc93c',0]]){g.beginPath();g.arc(-.26,0,.2,0,6.3);g.lineWidth=.13+k;g.strokeStyle=c;g.stroke();g.lineCap='round';line(.13+k,c,[-.05,0],[.48,0]);line(.12+k,c,[.3,0],[.3,-.18]);line(.12+k,c,[.46,0],[.46,-.2])}g.restore()}
 function draw(){
  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
  g.setTransform(d,0,0,d,0,0);cam.z=Math.max(24,Math.min(70,W/19,H/10.5));backdrop();
  const shift=mode==='menu'&&W>800?W*(W>=1000&&H>500?.3:.2):0,cx=W/2+shift,cy=H*.58;g.setTransform(d*cam.z,0,0,-d*cam.z,d*(cx-cam.x*cam.z),d*(cy+cam.y*cam.z));
  for(const w of L.wind)for(let i=0;i<14;i++){const l=w[2]-w[0],h=w[3]-w[1],up=w[5]>0,p=(rnd(i+3)+clock*(.25+rnd(i)*.2))%1,q=rnd(i*5+1);g.globalAlpha=Math.sin(p*3.14)*.8;
-  if(up){const x=w[0]+q*l,y=w[1]+p*h;line(.09,scene().air,[x,y],[x+.12,y+.4],[x-.06,y+.8])}else{const x=w[2]-p*l,y=w[1]+q*h;line(.09,scene().air,[x,y],[x-.4,y+.1],[x-.8,y-.05])}}
- g.globalAlpha=1;kennel();land();
- L.sparks.forEach((o,k)=>{if(s.got>>k&1)return;const y=o[1]+(calm?0:Math.sin(clock*2.5+k)*.07);glow(o[0],y,1,.75);bone(o[0],y,.34,.5+(calm?0:Math.sin(clock*1.6+k)*.3),'#fffaf0','#7a2b4c')});
+  if(up){const x=w[0]+q*l,y=w[1]+p*h;line(.09,scene().air,[x,y],[x+.12,y+.4],[x-.06,y+.8])}else{const f=w[4]>0?1:-1,x=f>0?w[0]+p*l:w[2]-p*l,y=w[1]+q*h;line(.09,scene().air,[x,y],[x+f*.4,y+.1],[x+f*.8,y-.05])}}
+ g.globalAlpha=1;kennel();land();gadgetsBack();gadgetsFront();
+ L.sparks.forEach((o,k)=>{if(s.got>>k&1)return;const y=o[1]+(calm?0:Math.sin(clock*2.5+k)*.07);glow(o[0],y,1,.75);if(L.fetch&&!k)return key(o[0],y);bone(o[0],y,.34,.5+(calm?0:Math.sin(clock*1.6+k)*.3),'#fffaf0','#7a2b4c')});
  for(const w of L.water){const o=SIM.drop(w,s.t);g.fillStyle='rgba(120,214,220,.55)';circ(o[0],o[1],.44);g.fill();g.lineWidth=.1;g.strokeStyle='#1f7484';g.stroke();g.lineWidth=.05;g.strokeStyle='#e4fff6';g.stroke();g.beginPath();g.arc(o[0],o[1],.34,3.4,4.9);g.strokeStyle='#ff9fae';g.stroke();g.fillStyle='#fff';g.beginPath();g.ellipse(o[0]-.15,o[1]+.19,.12,.06,.6,0,6.3);g.fill();for(const[i,j,r]of[[.5,.35,.1],[-.52,-.2,.13],[.38,-.46,.08]]){g.fillStyle='rgba(180,238,236,.75)';circ(o[0]+i,o[1]+j,r);g.fill()}}
  if(ghost&&mode!=='menu')drawGhost(d);
  rider(s,!!s.dead,Math.abs(face)<.15?.15*s.dir:face);
  for(const b of bits){g.globalAlpha=Math.max(0,b.l);g.fillStyle=b.c;circ(b.x,b.y,b.r*(1.6-b.l*.6));g.fill()}g.globalAlpha=1;
  // pointer to the next thing when it is off screen
- if(mode==='play'){let t=null,m=1e9;L.sparks.forEach((o,k)=>{const q=Math.hypot(o[0]-s.x,o[1]-s.y);if(!(s.got>>k&1)&&q<m){m=q;t=o}});t=t||L.goal;const x=cx+(t[0]-cam.x)*cam.z,y=cy-(t[1]-cam.y)*cam.z;
+ if(mode==='play'){const t=wayTo(L.sparks.find((o,k)=>!(s.got>>k&1))||L.goal);const x=cx+(t[0]-cam.x)*cam.z,y=cy-(t[1]-cam.y)*cam.z;
   if(x<0||x>W||y<0||y>H){g.setTransform(d,0,0,d,0,0);const a=Math.atan2(y-cy,x-cx);g.translate(Math.max(30,Math.min(W-30,x)),Math.max(90,Math.min(H-100,y)));g.rotate(a);g.fillStyle='#ffe45e';g.strokeStyle='#35102c';g.lineWidth=3;g.beginPath();g.moveTo(16,0);g.lineTo(-10,-12);g.lineTo(-4,0);g.lineTo(-10,12);g.closePath();g.stroke();g.fill()}}}
+let boosted=false,spouts=[];
+function noises(){ // boost pads and geysers near the rider
+ const b=L.boost.some(q=>s.x>q[0]&&s.x<q[2]&&s.y>q[1]&&s.y<q[3]);if(b&&!boosted){tone(180,760,.35,.16,'sawtooth');tone(90,300,.4,.2,'triangle')}boosted=b;
+ L.jets.forEach((j,i)=>{const h=SIM.jet(j,s.t)>0,far=Math.abs(j[0]-s.x)+Math.abs(j[1]-s.y);if(h&&!spouts[i]&&far<12)tone(70,240,.35,.2*(1-far/12),'triangle');spouts[i]=h})}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;
  if(mode==='play'||mode==='menu'){acc+=dt;const inp=mode==='play'?{gas:keys.gas,brake:keys.brake,lean:keys.left-keys.right}:{brake:1};
-  while(acc>=SIM.DT){acc-=SIM.DT;const got=s.got;if(s.dead||s.won)break;
+  while(acc>=SIM.DT){acc-=SIM.DT;const got=s.got,tp=s.tp,sp=s.sp,on=s.on.slice();if(s.dead||s.won)break;
    if(mode==='play'&&s.t*20>=rec.length)rec.push([s.x,s.y,s.a,s.dir,s.wh[0].x,s.wh[0].y,s.wh[1].x,s.wh[1].y].map(v=>+v.toFixed(3)));
    SIM.step(s,L,inp);
+   if(mode==='play'){if(s.tp!==tp){cam.x=s.x;cam.y=s.y+.8;look=0;burst(s.x,s.y,22,'#d9c2ff',4);tone(220,900,.16,.2);tone(900,330,.22,.14,'triangle',.1)}
+    if(s.sp!==sp){tone(150,620,.22,.3,'triangle');tone(300,900,.18,.1,'sine',.03);burst(s.x,s.y-.8,8,'#fff1dc',2.5)}
+    s.on.forEach((v,k)=>{if(v&&!on[k]){const q=L.movers[k];if(q.wait!==undefined){tone(260,90,.09,.22,'square');tone(180,70,.1,.16,'square',.07);burst(q.x,q.y+.3,6,'#c98f52',1.6)}else if(q.lift){tone(110,165,.5,.2,'triangle')}}})}
+   if(L.fetch&&(s.got&1)&&!(got&1)&&mode==='play'){tone(990,1000,.12,.16);tone(1320,1330,.25,.16,'sine',.1);tone(120,60,.3,.3,'triangle',.35)}
    if(s.got!==got){woof();const k=Math.log2(s.got^got)|0;burst(L.sparks[k][0],L.sparks[k][1],12,'#ffe45e',3)}
    if(s.hit>4&&mode==='play'){tone(110,50,.12,Math.min(.4,s.hit*.04));const h=s.wh.find(q=>q.on)||s.wh[0];burst(h.x,h.y-.3,5,'#c98a7c',1.5)}
-   if(s.dead){const h=SIM.headAt(s);dead=1.3;burst(h[0],h[1],22,s.dead===2?'#9fe3df':'#f6e4da',3);say('whine',.45);$("hintText").textContent=s.dead===2?'Splash. Bath time.':'Bonk. Mind your head.'}
+   if(s.dead){const h=SIM.headAt(s);dead=1.3;burst(h[0],h[1],22,s.dead===2?'#9fe3df':'#f6e4da',3);say('whine',.45);$("hintText").textContent=s.y<-50?'Long way down.':s.dead===2?'Splash. Bath time.':'Bonk. Mind your head.'}
    if(s.won){burst(L.goal[0],L.goal[1],50,'#ffe45e',6);win()}}
   if(dead>0&&(dead-=dt)<=0&&mode==='play')reset(true)}
- engine(dt);
+ engine(dt);if(mode==='play')noises();
  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.97;b.vy-=1.5*dt;b.l-=dt*1.1}bits=bits.filter(b=>b.l>0);
  face+=(s.dir-face)*Math.min(1,dt*14);const e=Math.min(1,dt*5);look+=(Math.max(-3,Math.min(3,s.vx*.3))-look)*Math.min(1,dt*2);cam.x+=(s.x+look-cam.x)*e*1.6;cam.y+=(s.y+.8-cam.y)*e;
- if(mode==='play'){back=s.vx*s.dir<-1.2?back+dt:Math.max(0,back-dt);hud();if(touchy)showPads()}draw();requestAnimationFrame(frame)}
+ if(mode==='play'){back=s.vx*s.dir<-1.2&&!L.loops.some(q=>Math.abs(q[0]-s.x)<5)?back+dt:Math.max(0,back-dt);hud();if(touchy)showPads()}draw();requestAnimationFrame(frame)}
 function start(d){const next=SIM.LEVELS.findIndex((_,i)=>!mine(i)),k=d?.lv??Math.max(0,next); // open on the first unfinished level
- load(typeof k==='string'&&SIM.POOL.some(p=>'r'+p[0]===k)?k:Math.min(N-1,Math.max(0,k|0)));
+ load(typeof k==='string'&&SIM.POOL.some(p=>'m'+p[0]===k)?k:Math.min(N-1,Math.max(0,k|0)));
  if(player&&(!web||store.get('publicOk')===true))menu();else askName();if(d?.typed){askName();$('player').value=d.typed}requestAnimationFrame(frame);connect()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,typed:$('who').hidden?'':$('player').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
