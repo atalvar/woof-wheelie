@@ -15,15 +15,17 @@ Open `index.html` in a browser. There is nothing to install or build.
 | R | Restart |
 | Esc / P | Pause |
 
-On a phone, hold it sideways: touch the right side to go and the left side to brake. The buttons above Brake lean the bike and turn it around.
+On a phone, hold it sideways: lean with the two round buttons on the left, and use the yellow pedal to go, the red one to brake and the arrow above them to turn around.
 
 ## What's in it
 
-- A different hand-coded background for each of the thirty stages, from a sunset park to a black hole
-- Thirty stages that climb from easy to hard, all the same length, and 125 random tracks
-- Loops, boost pads, springs, ice, rafts, lifts, crumbling bridges, geysers, spinning bubbles, portals, locked gates and low gravity, as well as zigzag descents where you have to turn around
+- A different hand-coded background and tune for each of the fifty stages, from a sunset park to a black hole
+- Fifty stages that climb from easy to hard, all the same length, and 201 random tracks
+- Gold, silver and bronze times to beat on every track
+- A garage where you dress up the dog and paint the bike
+- Loops, speed boards, kickers, moving platforms, conveyor belts, springs, ice, rafts, lifts, crumbling bridges, geysers, spinning bubbles, portals, locked gates and low gravity, as well as zigzag descents where you have to turn around
 - A leaderboard for each track, and a ghost of its fastest rider
-- Original art drawn in code on a canvas, engine sound made with Web Audio, and recordings of real dogs
+- Original art drawn in code on a canvas, music and engine sound made with Web Audio, and recordings of real dogs
 
 Names, times and ghosts are public: everyone who plays sees the same leaderboard. It is stored in a Supabase database, set up with `supabase-setup.sql`. If the database cannot be reached, times are kept in your browser and sent later. The version hosted on claude.ai has its own separate leaderboard.
 
