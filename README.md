@@ -20,7 +20,7 @@ On a phone, hold it sideways: lean with the two round buttons on the left, and u
 ## What's in it
 
 - A different hand-coded background and tune for each of the fifty stages, from a sunset park to a black hole
-- Fifty stages that climb from easy to hard, all the same length, and 201 random tracks
+- Fifty stages that climb from easy to hard, all the same length
 - Gold, silver and bronze times to beat on every track
 - A garage where you dress up the dog and paint the bike
 - Loops, speed boards, kickers, moving platforms, conveyor belts, springs, ice, rafts, lifts, crumbling bridges, geysers, spinning bubbles, portals, locked gates and low gravity, as well as zigzag descents where you have to turn around
@@ -31,7 +31,7 @@ Names, times and ghosts are public: everyone who plays sees the same leaderboard
 
 ## How the code is laid out
 
-Everything is in `index.html`. The part between `SIM-START` and `SIM-END` holds the physics, the levels and the track generator, and doesn't touch the page, so it can also run in Node.
+Everything is in `index.html`. The part between `SIM-START` and `SIM-END` holds the physics and the levels, and doesn't touch the page, so it can also run in Node.
 
 ## Sound credits
 
