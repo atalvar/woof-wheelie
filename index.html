@@ -1056,7 +1056,7 @@ function headShape(n,F,S,B,ear,hat){
  if(n===6){blob(S,[-.16,.12],[-.36,.06],[-.25,-.01],[-.35,-.11],[-.2,-.12],[-.2,-.24],[-.06,-.17],[.06,.0]);blob(F,[-.19,.04],[-.18,.22,0,.215],[.13,.2,.18,.1],[.33,.1,.43,.03],[.45,-.06,.34,-.09],[.14,-.13,.04,-.18],[-.16,-.15,-.19,.04])}}
 const whiskers=F=>{blob(F,[.12,-.03],[.24,.05,.36,.01],[.35,-.1,.31,-.13],[.3,-.17],[.25,-.15],[.21,-.24],[.17,-.15],[.11,-.2],[.12,-.03])};
 // where the tail starts and how each body looks; the paws always reach the seat and the bars
-const RUMP=[[-.46,.3],[-.52,.34],[-.44,.32],[-.44,.3],[-.55,.36],[-.86,.36]];
+const RUMP=[[-.46,.3],[-.52,.34],[-.44,.32],[-.44,.3],[-.55,.36],[-.84,.46]];
 function bodyShape(n,F,S,B,spots){
  const mark=(...p)=>{g.save();g.clip();blob(S,...p);if(spots){g.fillStyle=B;for(const[x,y,r]of[[-.42,.52,.06],[-.25,.66,.05],[-.12,.45,.045],[-.3,.38,.04],[0,.6,.04],[-.68,.42,.05]]){circ(x,y,r);g.fill()}}else blob(B,[-.5,.46],[-.42,.68,-.22,.72],[-.18,.56,-.32,.5]);g.restore()};
  if(n===0){blob(F,[-.54,.24],[-.6,.52,-.36,.64],[-.24,.8,-.08,.78],[.12,.7,.08,.5],[.02,.26,-.16,.2]);mark([-.54,.24],[-.6,.5,-.4,.6],[-.42,.36,-.16,.2])}
@@ -1064,7 +1064,9 @@ function bodyShape(n,F,S,B,spots){
  if(n===2){blob(F,[-.5,.24],[-.54,.44,-.34,.6],[-.22,.78,-.08,.78],[.06,.72,.05,.56],[-.04,.44,-.2,.4],[-.26,.28,-.3,.2]);mark([-.5,.24],[-.5,.4,-.38,.5],[-.34,.36,-.3,.2])}
  if(n===3){blob(F,[-.5,.24],[-.52,.46,-.44,.6],[-.38,.84,-.1,.82],[.2,.8,.22,.58],[.18,.42,-.02,.38],[-.1,.26,-.2,.2]);mark([-.5,.24],[-.5,.4,-.4,.5],[-.3,.36,-.2,.2]);line(.022,S,[-.04,.44],[.08,.45],[.18,.52]);line(.022,S,[-.12,.36],[-.04,.42])}
  if(n===4){g.fillStyle=S;for(const[x,y,r]of[[-.56,.34,.12],[-.55,.5,.12],[-.44,.64,.12],[-.3,.74,.11],[.08,.7,.1],[.12,.56,.11],[.08,.42,.11],[-.04,.3,.11]]){circ(x,y,r);g.fill()}g.fillStyle=F;for(const[x,y,r]of[[-.48,.33,.12],[-.46,.5,.13],[-.34,.63,.13],[-.18,.72,.12],[.02,.67,.11],[.05,.54,.11],[.0,.41,.11],[-.14,.3,.12],[-.3,.28,.12],[-.22,.5,.2]]){circ(x,y,r);g.fill()}if(spots){g.fillStyle=B;for(const[x,y,r]of[[-.42,.5,.06],[-.2,.62,.05],[-.12,.42,.045]]){circ(x,y,r);g.fill()}}else{g.fillStyle=B;for(const[x,y,r]of[[-.42,.56,.07],[-.33,.62,.08],[-.24,.66,.06]]){circ(x,y,r);g.fill()}}}
- if(n===5){line(.1,S,[-.78,.34],[-.84,.16],[-.74,.14]);blob(F,[-.92,.3],[-.98,.5,-.74,.54],[-.5,.56,-.34,.66],[-.24,.8,-.08,.78],[.1,.7,.07,.52],[-.02,.3,-.3,.24],[-.6,.18,-.8,.22],[-.9,.23,-.92,.3]);mark([-.92,.3],[-.7,.32,-.4,.34],[-.2,.36,.0,.42],[.0,.1,-.5,.1])}}
+ if(n===5){blob(F,[-.76,.24],[-.92,.34,-.86,.52],[-.8,.68,-.6,.68],[-.44,.68,-.32,.74],[-.2,.81,-.08,.78],[.12,.7,.08,.5],[.03,.3,-.16,.24],[-.45,.17,-.76,.24]);
+  g.save();g.clip();blob(S,[-.66,.3],[-.5,.34,-.4,.35],[-.15,.36,.1,.46],[.2,.1,-.4,.0],[-.62,.1,-.66,.3]);g.fillStyle=B;if(spots)for(const[x,y,r]of[[-.7,.52,.06],[-.5,.6,.05],[-.36,.46,.05],[-.18,.62,.05],[0,.58,.04]]){circ(x,y,r);g.fill()}else blob(B,[-.72,.7],[-.7,.5,-.52,.48],[-.32,.48,-.24,.8]);g.restore();
+  g.fillStyle=F;g.beginPath();g.ellipse(-.68,.36,.15,.14,.2,0,6.3);g.fill()}}
 function tail(n,[x,y],F,S,B,wag,fl){g.save();g.translate(x,y);const q=(w,c,...p)=>{g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(...p);g.lineWidth=w;g.strokeStyle=c;g.stroke()};
  if(n===0)q(.1,B,-.26,.04,-.28+wag*.5,.3+wag);
  if(n===1){g.rotate(wag);g.beginPath();g.moveTo(.02,0);g.bezierCurveTo(-.34,.0,-.36,.44,-.1,.42);g.bezierCurveTo(.05,.4,.02,.2,-.1,.24);g.lineWidth=.105;g.strokeStyle=B;g.stroke()}
@@ -1138,7 +1140,7 @@ function decal(n,P){const w=P[1]==='#c0c6d0'?'#ef5a4a':'#fff6e4';if(n===1){line(
  if(n===4||n===5){g.fillStyle='#ffe45e';g.beginPath();if(n===4)for(let i=0;i<10;i++){const a=i*.6283+.1,r=i%2?.038:.092;g.lineTo(.28+Math.sin(a)*r,.29+Math.cos(a)*r)}else for(const[x,y]of[[.33,.4],[.2,.28],[.28,.28],[.22,.18],[.38,.31],[.3,.31]])g.lineTo(x,y);g.fill()}}
 const pose=()=>{const a=SIM.AX,y=SIM.AY;return{x:0,y:0,a:0,dir:1,vx:0,vy:0,wh:[{x:-a,y,a:.3},{x:a,y,a:.3}]}};
 // a small picture of the rider for a garage button: the head for hats and ears, or the part of the bike being chosen
-function thumb(c,k,i){const z=c.height=112,X=c.width=k==='shape'?176:112,o=g;g=c.getContext('2d');const[x,y,w]={head:()=>[.06,.92,1.02],body:()=>[-.26,.52,1.3],tail:()=>[-.68,.55,1.02],neck:()=>[-.24,.66,1.2],eyes:()=>[.05,.94,.6],decal:K0=>[K0.shape===3?-.6:.26,K0.shape===3?0:.27,.62],shape:()=>[0,.2,1.75],bars:()=>[.55,.56,1.05],pipe:()=>[-.42,-.18,1.25],tread:()=>[-.85,-.55,.92]}[k]?.(style)||[0,1.02,1];g.setTransform(z/w,0,0,-z/w,X/2-x*z/w,z/2+y*z/w);const t=clock;rider(pose(),false,1,{...style,[k]:i});g=o}
+function thumb(c,k,i){const z=c.height=112,X=c.width=k==='shape'?176:112,o=g;g=c.getContext('2d');const[x,y,w]={head:()=>[.06,.92,1.02],body:()=>[-.34,.54,1.44],tail:()=>[-.68,.55,1.02],neck:()=>[-.24,.66,1.2],eyes:()=>[.05,.94,.6],decal:K0=>[K0.shape===3?-.6:.26,K0.shape===3?0:.27,.62],shape:()=>[0,.2,1.75],bars:()=>[.55,.56,1.05],pipe:()=>[-.42,-.18,1.25],tread:()=>[-.85,-.55,.92]}[k]?.(style)||[0,1.02,1];g.setTransform(z/w,0,0,-z/w,X/2-x*z/w,z/2+y*z/w);const t=clock;rider(pose(),false,1,{...style,[k]:i});g=o}
 // The garage shows one part at a time, so it never needs to scroll.
 let shop=false,bay='dog';const chosen={dog:'head',bike:'shape'};
 function showGarage(){const k=chosen[bay],p=PARTS[k],shown=Object.keys(PARTS).filter(n=>!PARTS[n].sub&&DOG.includes(n)===(bay==='dog'));for(const b of['dog','bike'])$('bay-'+b).setAttribute('aria-pressed',bay===b);
@@ -1158,8 +1160,8 @@ function rider(b,out,f,K=style){const C=ink(K,'coat'),PT=ink(K,'paint'),SC=ink(K
  chassis(K,r,q,coil,wind,fl);
  // tail, back leg, body
  const wag=calm?0:Math.sin(clock*13)*.09,[,F,S,B]=C;
- tail(K.tail,RUMP[K.body],F,S,B,wag,fl);neckBack(K.neck,SC,wind,fl);bodyShape(K.body,F,S,B,spots);
- line(.15,F,[-.36,.3],[-.08,.24],[-.14,-.08]);line(.11,F,[-.14,-.1],[-.02,-.11]);
+ tail(K.tail,RUMP[K.body],F,S,B,wag,fl);const long=K.body===5,over=long&&K.neck===3;g.save();if(long)g.translate(0,.2);if(!over)neckBack(K.neck,SC,wind,fl);g.restore();bodyShape(K.body,F,S,B,spots);if(over)neckBack(3,SC,wind,fl);
+ if(K.body===5)line(.14,F,[-.66,.33],[-.3,.22],[-.14,-.08]);else line(.15,F,[-.36,.3],[-.08,.24],[-.14,-.08]);line(.11,F,[-.14,-.1],[-.02,-.11]);
  neck(K.neck,SC,wind,fl);
  // head: snout forward, ear flaps with speed
  const N=HEADS[K.head],mx=x=>.08+(x-.08)*N.j,J=b===s&&!b.dead?jaw():{open:0,up:0},o=J.open;g.save();g.translate(-.08,.86);g.rotate(-.05+o*.2+J.up*.35);
