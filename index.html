@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Woof Wheelie</title>
-<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Fifty stages of equal length that climb from easy to hard: speed boards, kickers, loops, springs, ice, rafts, moving platforms, conveyor belts, lifts, portals, geysers and low gravity. Each stage has its own setting and music, gold, silver and bronze times to beat, a leaderboard and a ghost of its fastest rider. In the garage you dress up the dog and paint the bike. A motorbike balance and stunt game for keyboard, or for phones with touch pedals.">
+<meta name="claude:search" content="Woof Wheelie is a side-on physics motorbike game. You enter a name, balance a scruffy dog in goggles on a springy motorbike, collect every bone and reach the kennel without bumping your head or touching water. Fifty stages of equal length that climb from easy to hard: speed boards, kickers, loops, springs, ice, rafts, moving platforms, conveyor belts, lifts, portals, geysers and low gravity. Each stage has its own setting and music, gold, silver and bronze times to beat, a leaderboard and a ghost of its fastest rider. In the garage you dress up the dog and build the bike. A motorbike balance and stunt game for keyboard, or for phones with touch pedals.">
 <meta name="theme-color" content="#35102c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,7 +89,7 @@ header{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16
 #snd .ico{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:none;flex:none}#snd .ico:hover{background:#f9dfc6}#snd svg{width:22px;height:22px}#tSound{margin-left:10px}
 #loud{appearance:none;-webkit-appearance:none;flex:0 1 150px;min-width:70px;height:32px;margin:0;background:none;touch-action:none;cursor:pointer}#loud::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--coral) var(--v,50%),#f0cdb0 var(--v,50%))}#loud::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--coral) var(--v,50%),#f0cdb0 var(--v,50%))}#loud::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:var(--wax);border:3px solid var(--plum)}#loud::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--wax);border:3px solid var(--plum)}
 .gar canvas{position:static;border-radius:50%;background:#fff1dc;border:3px solid var(--plum);flex:none}#acts button.gar{display:flex;align-items:center;justify-content:center;gap:12px;background:#8fe0da;font-size:20px;min-height:60px}#acts button.gar:hover{background:#a8ece6}#acts .gar canvas{width:46px;height:46px}
-#garage[hidden]{display:none}#garage .row{display:flex;gap:8px;margin-bottom:12px}#garage .row button{flex:1;background:#f7d3b4}.part{margin-bottom:12px}.part h3{margin-bottom:6px}.opts{display:flex;flex-wrap:wrap;gap:8px}
+#garage[hidden]{display:none}#garage .row{display:flex;gap:8px;margin-bottom:12px}#garage .row button{flex:1;background:#f7d3b4}.opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{width:44px;height:44px;padding:4px;border-radius:14px;background:#f9dfc6;display:grid;place-items:center}.opts button.pic{width:60px;height:60px}.opts button[aria-pressed=true]{background:var(--plum);box-shadow:0 0 0 3px var(--flame)}.opts i{width:100%;height:100%;border-radius:10px;display:block;box-shadow:inset 0 0 0 2px #35102c22}.opts canvas{position:static;width:100%;height:100%;background:#8fd3dd;border-radius:10px}
 @media(min-width:760px) and (min-height:501px){#panel.menu{width:min(780px,calc(96vw - 16px))}#panel.menu #list{grid-template-columns:repeat(8,minmax(0,1fr))}#panel.menu #list button{min-height:36px;font-size:15px}#panel.shop{width:400px}#panel.shop #more:not([hidden]){display:block}}
 #acts svg{display:none}#acts button:active,.opts button:active{transform:translateY(2px)}
@@ -128,6 +128,17 @@ body.app #stat{white-space:nowrap;gap:14px}@media(max-width:600px){body.app #sta
 #tools .ico svg{fill:currentColor}
 #cardIn{min-width:0;padding-left:6px;padding-right:6px}#cardIn .pars{gap:4px}#cardIn .par{padding:1px 7px 1px 3px;gap:2px;font-size:13px}#cardIn .par svg{width:20px;height:20px}
 @media(max-height:500px) and (orientation:landscape){#panel.menu #stage{display:block}#panel.menu #stage h2{white-space:normal}#panel.menu #pars{flex-wrap:nowrap;gap:4px}#panel.menu .par{font-size:13px;padding-right:7px}}
+#garage .row #dice{flex:0 0 52px;display:grid;place-items:center;padding:0}#dice svg{width:24px;height:24px;fill:var(--plum)}#garage .row button[aria-pressed=true]{background:var(--plum);color:var(--wax)}
+.opts button.pic.wide,#sheet .opts button.pic.wide{width:94px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#chips button{min-height:34px;padding:2px 12px;border-radius:99px;font-size:14px;background:#f9dfc6}#chips button[aria-pressed=true]{background:var(--coral);color:#2b0a23}#panel.shop #parts{min-height:204px;align-content:flex-start}#panel.shop #garage .row{margin-bottom:10px}
+.opts button.pic.wide,#sheet .opts button.pic.wide{width:106px}#panel.shop .opts button:not(.pic){width:52px;height:52px}
+#sheet[data-k=garage] #sheetIn{position:relative}#sheet[data-k=garage] #sheetTtl{opacity:0}#sheet[data-k=garage] #garage .row{position:absolute;left:18px;right:64px;top:12px;margin:0;gap:6px}#sheet[data-k=garage] #garage .row button{min-height:40px;padding:0 8px}#sheet[data-k=garage] #garage .row #dice{flex-basis:44px}#sheet[data-k=garage] #sheetTop{min-height:50px}
+@media(orientation:landscape) and (max-height:500px){#sheet #chips{gap:5px;margin-bottom:10px}#sheet #chips button{min-height:30px;padding:0 10px;font-size:13px}#sheet .opts{gap:7px}#sheet .opts button.pic.wide{width:88px;height:54px}#sheet .opts button.pic{width:54px;height:54px}}
+@media(orientation:landscape) and (max-height:345px){#sheet .opts{gap:5px}#sheet .opts button.pic.wide{width:57px;height:40px;padding:2px}#sheet .opts button.pic,#sheet .opts button{width:44px;height:44px}}
+.opts button{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+@media(orientation:portrait){#sheet .opts button.pic.wide{width:90px}}@media(orientation:portrait) and (max-width:380px){#sheet .opts button.pic:not(.wide){width:52px;height:52px}}
+@media(orientation:portrait) and (max-width:380px){#sheet .opts button.pic.wide{width:calc((100% - 17px)/3)}#sheet #chips{gap:5px}#sheet #chips button{padding:2px 10px;font-size:13px}}
+@media(orientation:portrait) and (max-height:660px){#sheet .opts button.pic.wide{height:48px}#sheet #chips{margin-bottom:9px}#sheet #chips button{min-height:31px}}
 </style>
 </head>
 <body>
@@ -157,7 +168,7 @@ body.app #stat{white-space:nowrap;gap:14px}@media(max-width:600px){body.app #sta
  <div id="extra"><h2>Controls</h2>
  <div id="deskKeys"><ul class="keys"><li><span><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(0 12 12)" d="M12 4l7 8h-4.500v8h-5v-8H5z"/></svg></kbd></span>Go</li><li><span><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(180 12 12)" d="M12 4l7 8h-4.500v8h-5v-8H5z"/></svg></kbd></span>Brake</li><li><span><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(270 12 12)" d="M12 4l7 8h-4.500v8h-5v-8H5z"/></svg></kbd><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 4l7 8h-4.500v8h-5v-8H5z"/></svg></kbd></span>Lean</li><li><span><kbd class="space" aria-label="Space"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 9h3v4h38V9h3v7H2z"/></svg></kbd></span>Turn around</li><li><span><kbd>R</kbd></span>Restart</li><li><span><kbd>Esc</kbd></span>Pause</li></ul><p id="wasd"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> work too</p></div>
  <ul class="keys" id="touchKeys" hidden><li><span><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd"  d="M12 5V1L6 6l6 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></kbd><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" transform="matrix(-1 0 0 1 24 0)" d="M12 5V1L6 6l6 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></kbd></span>Lean</li><li><span><kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd"  d="M8 21V9.500a4.500 4.500 0 0 1 9 0V12h3.500L15.500 18 10.500 12H14V9.500a1.500 1.500 0 0 0-3 0V21z"/></svg></kbd></span>Turn</li><li><span><kbd style="background:#ef6a55"><svg viewBox="0 0 90 84" aria-hidden="true"><rect x="18" y="16" width="54" height="8" rx="4"/><rect x="18" y="32" width="54" height="8" rx="4"/><rect x="18" y="48" width="54" height="8" rx="4"/><rect x="33" y="62" width="24" height="8" rx="4"/></svg></kbd></span>Brake</li><li><span><kbd style="background:#ffe45e"><svg viewBox="0 0 80 120" aria-hidden="true"><path d="M40 14 58 36H47v14H33V36H22z"/><rect x="20" y="62" width="40" height="8" rx="4"/><rect x="20" y="78" width="40" height="8" rx="4"/><rect x="20" y="94" width="40" height="8" rx="4"/></svg></kbd></span>Go</li></ul>
- <details><summary>Sound credits</summary><p id="credit">Dog sounds from Freesound: bark by <a href="https://freesound.org/people/Tomlija/sounds/103076/">Tomlija</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened, filtered and raised in pitch. Howl by <a href="https://freesound.org/people/simcotter/sounds/115357/">simcotter</a> and whine by <a href="https://freesound.org/people/Breviceps/sounds/462660/">Breviceps</a>, CC0, also edited. The music is made by the game itself.</p></details></div><div id="garage" hidden><div class="row"><button id="dice" type="button">Surprise me</button><button id="plain" type="button">Start over</button></div><div id="parts"></div></div></div></div>
+ <details><summary>Sound credits</summary><p id="credit">Dog sounds from Freesound: bark by <a href="https://freesound.org/people/Tomlija/sounds/103076/">Tomlija</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened, filtered and raised in pitch. Howl by <a href="https://freesound.org/people/simcotter/sounds/115357/">simcotter</a> and whine by <a href="https://freesound.org/people/Breviceps/sounds/462660/">Breviceps</a>, CC0, also edited. The music is made by the game itself.</p></details></div><div id="garage" hidden><div class="row"><button id="bay-dog" type="button">Dog</button><button id="bay-bike" type="button">Bike</button><button id="dice" type="button" aria-label="Surprise me" title="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd"  d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 3.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm8 7.600a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm-4-3.800a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z"/></svg></button></div><div id="chips" role="group" aria-label="Part"></div><div id="parts" class="opts" role="group"></div></div></div></div>
 </section>
 <script>
 /*SIM-START*/
@@ -171,7 +182,7 @@ const PI=3.141592653589793,sin=x=>{x-=Math.round(x/(2*PI))*2*PI;if(x>PI/2)x=PI-x
 // fetch puts the start in the middle, a key at the left end and a locked gate to the right.
 // Every route is LEN metres from start to kennel; the space between parts is stretched to fit.
 const LEVELS=[
-{"name":"Park Stroll","hint":"Hold Up to go, Down to brake. Lean to land on both wheels.","key":"a1","decks":["hills:0 dune:0 hills:.1 dune:.1 hills:0"],"bg":"park","best":10.78,"gold":11},
+{"name":"Park Stroll","hint":"Hold Up to go, Down to brake. Lean to land on both wheels.","key":"a1","decks":["hills:0 dune:0 hills:.1 dune:.1 hills:0"],"bg":"park","best":10.78,"gold":11.3},
 {"name":"Desert Dunes","hint":"Big dunes and the first small gaps. Water ends the run.","key":"a2","decks":["dune:0.39 gap:0.09 dune:0.59 bowl:0.09 gap:0.19 steps:0.29"],"bg":"desert","best":12.05},
 {"name":"Lakeside Camp","hint":"Striped boards kick you into the air. Lean to land flat.","key":"a31","bg":"camp","decks":["hills:.1 kick:0 dune:.2 kick:.1 whoops:0"],"best":10.41},
 {"name":"Seaside Switchback","hint":"The curve sends you back, so press Space to turn around.","key":"a3","decks":["hills:.1 gap:.2 steps:.3","dune:.3 gap:.3 whoops:.2"],"links":"c","bg":"sea","best":11.5},
@@ -589,9 +600,10 @@ function drawGhost(d){const b=ghostPose(s.t),z=d*cam.z,n=Math.ceil(5*z);if(gc.wi
 
 // ---- medals ----
 // Each track knows a fast ride by the automatic rider; the three times to beat are set from it.
-// Stage 1 sets its own gold, because just holding Go would otherwise be fast enough.
+// People fall further behind it on the hard stages, so the times get more generous there.
+// Stage 1 has its own gold: riding flat out takes 11.22 s, about the best a person can do.
 const MEDALS=[['Gold','#ffc83c','#c98a10','#fff2b0'],['Silver','#cfd8e2','#8593a3','#ffffff'],['Bronze','#e0935a','#a0572a','#ffd0a8']],parsOf=new Map();
-function pars(k){const id=keyOf(k);if(!parsOf.has(id)){const b=SIM.LEVELS[k].best;parsOf.set(id,[SIM.LEVELS[k].gold||b*1.06+.2,b*1.2+.4,b*1.45+.8].map(t=>Math.round(t*10)/10))}return parsOf.get(id)}
+function pars(k){const id=keyOf(k);if(!parsOf.has(id)){const b=SIM.LEVELS[k].best,f=k/(N-1);parsOf.set(id,[SIM.LEVELS[k].gold||b*(1.09+.07*f)+.3,b*(1.2+.12*f)+.5,b*(1.45+.15*f)+.8].map(t=>Math.round(t*10)/10))}return parsOf.get(id)}
 const medalOf=(k,t)=>{const p=pars(k);if(!t||!p)return-1;return p.findIndex(q=>t<=q)};
 const medal=(i,c='')=>{const[,a,b,h]=MEDALS[i];return`<svg class="${c}" viewBox="0 0 48 48" aria-hidden="true"><path fill="#ef6a55" d="M13 2h9l5 15-9 4z"/><path fill="#b8433a" d="M35 2h-9l-5 15 9 4z"/><circle cx="24" cy="30" r="16" fill="${b}"/><circle cx="24" cy="29" r="14.500" fill="${a}"/><circle cx="24" cy="29" r="11" fill="none" stroke="${b}" stroke-width="1.500"/><path fill="${h}" stroke="${b}" stroke-width="1" d="M18.500 26.500a2.600 2.600 0 0 1 3.500-2 2.600 2.600 0 0 1 .600 3h3.800a2.600 2.600 0 1 1 4 2.400 2.600 2.600 0 1 1-4 2.300h-3.800a2.600 2.600 0 1 1-4-2.400 2.600 2.600 0 0 1-.100-3.300z" transform="rotate(-25 24 29)"/></svg>`};
 const parRow=k=>{const p=pars(k),h=medalOf(k,mine(k));return p?p.map((t,i)=>`<span class="par${h>=0&&h<=i?' got':''}" title="${MEDALS[i][0]}: ${t.toFixed(1)} seconds">${medal(i)}<span>${t.toFixed(1)}</span></span>`).join(''):''};
@@ -621,7 +633,7 @@ $('sheetX').onclick=()=>{sound();shut()};$('sheet').onclick=e=>{if(e.target===$(
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{sound();sheet(b.dataset.open)});
 const flip=d=>{sound();load((lv+d+N)%N);home()};$('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);
 $('go').onclick=()=>{sound();reset(true);play()};$('appName').onclick=()=>{$('app').hidden=true;askName()};
-function garageMenu(){shop=true;panel('Garage','Dress up the dog and paint the bike.',[['Done',()=>{shop=false;menu()}]],['garage']);showGarage()}
+function garageMenu(){shop=true;panel('Garage','Dress up the dog and build your bike.',[['Done',()=>{shop=false;menu()}]],['garage']);showGarage()}
 // where the rider stands on screen: [x, y, zoom]
 let eye=null;
 function aim(){const tall=H>W,ui=mode==='menu'&&!$('app').hidden,sh=shop&&mode==='menu';if(document.body.classList.contains('app')){if(sh)return tall?[.5,.25,1.7]:[.79,.6,1.7];if(ui)return tall?[.5,.46,1.15]:[.74,.56,1.15];return[.5,mode==='play'&&tall?.5:.58,1]}
@@ -976,22 +988,74 @@ function land(){const S=scene();
  g.lineCap='round';for(const[x,y]of L.tufts){if(Math.abs(x-cam.x)>v)continue;const h=.25+rnd(x*3)*.35,w=Math.sin(clock*1.5+x)*.06;line(.07,S.edge[2],[x,y],[x-.1+w,y+h]);line(.07,S.edge[2],[x+.1,y],[x+.2+w,y+h*.8])}}
 function bone(x,y,r,a,c,o){g.save();g.translate(x,y);g.rotate(a);const p=k=>{g.beginPath();g.roundRect(-r*.8-k,-r*.24-k,r*1.6+2*k,r*.48+2*k,.03);for(const i of[-1,1])for(const j of[-1,1]){g.moveTo(i*r*.85+r*.34+k,j*r*.28);g.arc(i*r*.85,j*r*.28,r*.34+k,0,6.2832)}g.fill()};if(o){g.fillStyle=o;p(.05)}g.fillStyle=c;p(0);g.restore()}
 function glow(x,y,r,o){const k=g.createRadialGradient(x,y,0,x,y,r);k.addColorStop(0,`rgba(255,236,140,${o})`);k.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=k;circ(x,y,r);g.fill()}
-function wheel(x,y,a,rim='#e9edf0'){const R=SIM.R;g.save();g.translate(x,y);g.rotate(a);
+// the other wheel styles: disc, star, five spokes, paw print
+function hub(k,c,R){if(k===1){g.fillStyle=c;circ(0,0,R);g.fill();g.fillStyle='rgba(43,24,38,.75)';for(let i=0;i<6;i++){const a=i*Math.PI/3;circ(Math.cos(a)*R*.62,Math.sin(a)*R*.62,R*.15);g.fill()}return}
+ if(k===2){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,m=R*(i%2?.42:1);g.lineTo(Math.cos(a)*m,Math.sin(a)*m)}g.fill();return}
+ if(k===3){for(let i=0;i<5;i++){const a=i*Math.PI*.4;line(.07,c,[0,0],[Math.cos(a)*R*.95,Math.sin(a)*R*.95])}return}
+ g.fillStyle=c;g.beginPath();g.ellipse(0,-R*.3,R*.42,R*.34,0,0,6.3);g.fill();for(const[x,y]of[[-.58,.1],[-.22,.48],[.22,.48],[.58,.1]]){g.beginPath();g.ellipse(x*R,y*R,R*.17,R*.22,0,0,6.3);g.fill()}}
+function wheel(x,y,a,rim='#e9edf0',k=0){const R=SIM.R;g.save();g.translate(x,y);g.rotate(a);
  g.fillStyle='#231420';for(let i=0;i<16;i++){g.save();g.rotate(i*Math.PI/8);g.fillRect(R-.05,-.045,.07,.09);g.restore()}circ(0,0,R);g.fill();g.fillStyle='#46303f';circ(0,0,R*.84);g.fill();g.fillStyle='#231420';circ(0,0,R*.74);g.fill();
- circ(0,0,R*.66);g.lineWidth=.045;g.strokeStyle=rim;g.stroke();for(let i=0;i<10;i++){const q=i*Math.PI/5;line(.014,'#c3ccd4',[Math.cos(q)*.05,Math.sin(q)*.05],[Math.cos(q+.25)*R*.66,Math.sin(q+.25)*R*.66])}
+ circ(0,0,R*.66);g.lineWidth=.045;g.strokeStyle=rim;g.stroke();if(k)hub(k,rim,R*.66);else for(let i=0;i<10;i++){const q=i*Math.PI/5;line(.014,'#c3ccd4',[Math.cos(q)*.05,Math.sin(q)*.05],[Math.cos(q+.25)*R*.66,Math.sin(q+.25)*R*.66])}
  circ(0,0,.12);g.lineWidth=.025;g.strokeStyle='#97a3ae';g.stroke();g.fillStyle=rim;circ(0,0,.06);g.fill();g.restore()}
 const blob=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(const q of p.slice(1))q.length===2?g.lineTo(...q):q.length===4?g.quadraticCurveTo(...q):g.bezierCurveTo(...q);g.closePath();g.fill()};
-// ---- garage: how the dog and the bike style ----
+// ---- bikes ----
+// Shapes only change the looks: the wheels, the dog and the way the bike rides stay the same.
+// r and q are the rear and front wheel centres, P the paint (P[1] dark, P[2] light).
+const STEEL='#6d7884',SHINE='#f2f5f6',DARK='#2b1826',
+ swing=r=>{line(.1,STEEL,[-.08,-.26],r);line(.04,'#dfe6ea',[-.08,-.24],r)},fork=(q,x=.52,y=.34)=>{line(.11,STEEL,[x,y],q);line(.045,SHINE,[x,y],q)},
+ disc=(c,x,y,a)=>{g.fillStyle=c;circ(x,y,a);g.fill()},arc=(c,w,p,a,from,to)=>{g.beginPath();g.arc(p[0],p[1],a,from,to);g.lineWidth=w;g.strokeStyle=c;g.stroke()},
+ lamp=(x=.64,y=.26)=>{g.fillStyle='#dfe6ea';g.beginPath();g.ellipse(x,y,.1,.12,0,0,6.3);g.fill();g.fillStyle='#ffe45e';g.beginPath();g.ellipse(x+.06,y,.05,.09,0,0,6.3);g.fill()},
+ motor=()=>{blob('#3a2a38',[-.24,-.34],[-.28,.02],[.3,.06],[.34,-.2],[.2,-.38]);for(let i=0;i<4;i++)line(.028,'#a7b2bd',[-.12+i*.02,-.02-i*.06],[.24+i*.015,.01-i*.06]);disc('#a7b2bd',-.08,-.26,.1);disc('#e9edf0',-.08,-.26,.045)};
+const SHAPES=[
+ // classic
+ (r,q,P,K)=>{motor();arc(P[1],.07,q,.5,.5,2);blob(P[1],[-.72,.16],[-.4,-.02,.1,.02],[.44,.04],[.62,.3,.46,.36],[.2,.42,.04,.18],[-.3,.1,-.72,.16]);blob(P[2],[.06,.19],[.24,.38,.45,.33],[.5,.28,.46,.22],[.26,.26,.06,.19]);decal(K.decal,P);line(.045,'#ffe9c9',[-.1,.07],[.44,.12]);blob(DARK,[-.74,.17],[-.8,.28,-.66,.27],[-.3,.17,0,.24],[.04,.16,-.02,.13],[-.36,.08,-.74,.17]);lamp()},
+ // chopper: long fork, big V engine, backrest
+ (r,q,P,K)=>{line(.06,STEEL,[.4,.3],[.22,-.36],[-.3,-.38],[-.62,.06]);for(const[a,x]of[[.45,-.06],[-.45,.1]]){g.save();g.translate(x,-.2);g.rotate(a);g.fillStyle='#3a2a38';g.beginPath();g.roundRect(-.1,-.06,.2,.34,.04);g.fill();for(let i=0;i<4;i++)line(.026,'#c3ccd4',[-.11,.0+i*.07],[.11,.0+i*.07]);g.restore()}disc('#a7b2bd',.02,-.27,.13);disc('#e9edf0',.02,-.27,.06);
+  arc(P[1],.11,r,.5,.7,2.9);arc(P[2],.035,r,.52,.9,2.7);line(.05,'#dfe6ea',[-.62,.1],[-.84,.82],[-.74,.84]);blob(DARK,[-.7,.42],[-.62,.4],[-.72,.78],[-.82,.78]);
+  blob(P[1],[-.08,.14],[.04,.4,.34,.42],[.58,.4,.56,.3],[.3,.14,-.08,.14]);blob(P[2],[.04,.24],[.16,.38,.34,.37],[.5,.36,.5,.32],[.28,.24,.04,.24]);decal(K.decal,P);blob(DARK,[-.72,.16],[-.76,.3,-.62,.28],[-.4,.12,-.04,.2],[-.04,.1],[-.4,.02,-.72,.16]);lamp(.66,.36)},
+ // racer: full fairing and a tail that points up
+ (r,q,P,K)=>{motor();arc(P[2],.07,q,.47,.4,2.2);blob(P[1],[-1.06,.46],[-.74,.18],[-.3,.06],[-.1,-.02],[.1,.1],[.1,.2],[-.3,.2],[-.6,.3],[-1.06,.46]);blob(P[2],[-1.04,.45],[-.72,.24],[-.62,.31]);disc('#ff5a4a',-1.02,.44,.035);
+  blob(P[1],[0,.2],[.2,.44,.46,.38],[.62,.42],[.84,.24,.86,.1],[.62,-.02,.5,-.24],[.3,-.46,-.24,-.38],[.02,-.3,.08,-.1],[.1,.06,0,.2]);blob(P[2],[.5,.36],[.8,.24,.84,.1],[.6,.06,.38,-.24],[.44,.06,.2,.12],[.3,.3,.5,.36]);decal(K.decal,P);
+  blob('rgba(160,225,240,.75)',[.46,.38],[.5,.6],[.72,.5,.76,.26]);blob(DARK,[-.62,.27],[-.3,.17,0,.24],[.02,.14],[-.36,.1,-.62,.27]);g.fillStyle='#ffe45e';g.beginPath();g.ellipse(.77,.17,.06,.045,-.7,0,6.3);g.fill()},
+ // scooter: leg shield, floor, round rear
+ (r,q,P,K)=>{blob(P[1],[-1.24,-.36],[-1.22,.12,-.72,.17],[-.2,.18],[-.1,-.1,-.12,-.3],[.3,-.3],[.42,-.1,.42,.3],[.5,.46],[.62,.4],[.64,-.1,.5,-.36],[.44,-.44,.3,-.44],[-.36,-.44],[-.5,-.12,-.85,-.12],[-1.14,-.12,-1.24,-.36]);blob(P[2],[-1.1,-.1],[-.98,.09,-.7,.1],[-.36,.1],[-.6,-.06,-.8,-.05],[-1,-.06,-1.1,-.1]);line(.035,P[2],[.5,.34],[.53,-.04],[.42,-.34]);
+  g.fillStyle=P[1];g.beginPath();g.arc(q[0],q[1]+.02,.47,.1,2.9);g.quadraticCurveTo(q[0],q[1]+.3,q[0]+.46,q[1]+.07);g.fill();g.save();g.translate(-.86,-.27);decal(K.decal,P);g.restore();for(let i=0;i<3;i++)line(.025,DARK,[-.42+i*.07,-.12],[-.42+i*.07,-.3]);blob(DARK,[-.8,.17],[-.84,.29,-.66,.29],[-.3,.2,-.06,.24],[-.02,.16],[-.4,.12,-.8,.17]);disc('#ff5a4a',-1.17,-.08,.04);lamp(.62,.42)},
+ // dirt bike: high mudguards, slim body, number board
+ (r,q,P,K)=>{motor();line(.05,STEEL,[-.3,.12],[-.26,-.34],[.24,-.36],[.46,.28]);blob(P[1],[.42,.2],[.8,.26,1.3,.0],[.95,.06,.5,.06]);blob(P[1],[-.5,.14],[-.8,.2,-1.2,.42],[-1,.18,-.46,.02]);blob(P[2],[-.62,.16],[-.84,.21,-1.12,.37],[-.94,.2,-.6,.1]);
+  blob(P[1],[-.36,.04],[-.1,.2],[.1,.36,.48,.36],[.56,.2],[.34,-.16],[.12,.04],[-.36,.04]);blob(P[2],[.08,.2],[.24,.32,.47,.32],[.5,.2],[.36,.02],[.26,.16,.08,.2]);decal(K.decal,P);blob(DARK,[-.78,.24],[-.4,.18,.08,.32],[.12,.26],[-.1,.14,-.44,.12],[-.78,.24]);blob('#fff6e4',[.56,.44],[.72,.4],[.72,.14],[.58,.12]);line(.045,DARK,[.65,.34],[.65,.2])},
+ // rocket: round hull, nose cone, fins and a flame
+ (r,q,P,K,w)=>{const f=calm?.25:.18+w*.3+.05*Math.sin(clock*40);blob('#ff7a1f',[-.98,.2],[-1.1-f*.5,.2,-1.05-f,.05],[-1.1-f*.5,-.1,-.98,-.1]);blob('#ffe45e',[-.98,.14],[-1.02-f*.6,.05],[-.98,-.04]);blob('#6d7884',[-.86,.17],[-1.02,.24],[-1.02,-.14],[-.86,-.07]);
+  blob(P[2],[-.5,.12],[-1,.52],[-.92,.1]);blob('#f4f4f8',[-.88,.18],[-.4,.24,.1,.22],[.4,.44,.62,.3],[.62,-.18],[.1,-.34,-.5,-.26],[-.8,-.18,-.88,-.1]);blob(P[1],[.52,.36],[.96,.24,1.12,.04],[.9,-.14,.52,-.21]);blob(P[1],[-.62,-.02],[-1.06,-.3],[-.5,-.24]);blob(P[1],[-.6,.21],[-.6,-.24],[-.48,-.26],[-.48,.215]);
+  blob(P[1],[.02,.22],[.24,.42,.5,.35],[.5,.18],[.2,.16,.02,.22]);decal(K.decal,P);for(const x of[-.24,.06,.34]){disc(STEEL,x,-.05,.095);disc('#8fe0da',x,-.05,.065)}blob(DARK,[-.74,.19],[-.76,.29,-.62,.28],[-.3,.19,0,.25],[.02,.18],[-.4,.14,-.74,.19]);disc('#ffe45e',1.0,.06,.05)},
+ // bone: every dog's dream
+ (r,q,P,K)=>{motor();const b='#fff4e0',e='#e2c9a4';for(const[c,o]of[[e,-.035],[b,0]]){line(.27,c,[-.66,.09+o],[.52,.2+o]);for(const[x,y]of[[-.76,.21],[-.78,-.03],[.62,.33],[.64,.08]])disc(c,x,y+o,.15)}
+  arc(P[1],.07,q,.5,.5,2);line(.07,P[1],[-.38,.22],[-.36,0]);line(.07,P[1],[.04,.29],[.06,.04]);decal(K.decal,P);blob(DARK,[-.68,.2],[-.7,.3,-.56,.28],[-.3,.2,0,.27],[.03,.2],[-.36,.13,-.68,.2]);lamp(.76,.22)}];
+const FORKTOP=[[.52,.34],[.44,.42],[.56,.26],[.54,.36],[.56,.3],[.54,.16],[.56,.26]];
+function pipe(n){if(n===1){for(const o of[0,.12]){line(.09,'#7d8894',[.12,-.26-o*.6],[-.3,-.3-o],[-.95,-.14-o]);line(.03,SHINE,[.1,-.25-o*.6],[-.3,-.28-o],[-.93,-.12-o])}return}
+ if(n===2){line(.11,'#7d8894',[.2,-.12],[-.02,-.34],[-.46,-.06],[-1.08,.24]);line(.04,SHINE,[.18,-.1],[-.02,-.31],[-.46,-.03],[-1.06,.27]);return}
+ if(n===3){line(.08,'#d99a2b',[.12,-.3],[-.4,-.36],[-.8,-.2]);blob('#ffc83c',[-.72,-.27],[-.9,-.18,-1.16,.1],[-1.22,-.02,-1.18,-.26],[-1,-.3,-.72,-.27]);line(.03,'#fff2b0',[-.8,-.19],[-1.1,.02]);return}
+ if(n===4){for(let i=0;i<4;i++){const x=.2-i*.13;line(.07,'#7d8894',[x,-.18],[x-.1,-.36],[x-.24,-.4]);line(.025,SHINE,[x+.01,-.18],[x-.09,-.34])}return}
+ line(.12,'#7d8894',[.12,-.3],[-.3,-.36],[-.82,-.2]);line(.045,'#eef2f4',[.1,-.28],[-.3,-.33],[-.8,-.18])}
+function bars(n,at,wind,fl){if(n===1)line(.05,DARK,at,[.54,.8],[.42,.8],[.4,.54]);else line(.05,DARK,at,[.48,.52],[.4,.54]);
+ if(n===2){blob('#fff1dc',[.44,.5],[.7,.44,.86,.8],[.62,.66,.46,.6]);line(.03,'#d9b98c',[.52,.51],[.52,.6])}
+ if(n===3){line(.04,DARK,[.5,.44],[.72,.42]);blob('#c48a4a',[.62,.62],[1.04,.62],[.98,.36],[.68,.36]);for(let i=1;i<4;i++)line(.018,'#8a5a2c',[.64+i*.095,.6],[.68+i*.075,.38]);line(.03,'#8a5a2c',[.62,.62],[1.04,.62]);line(.07,'#fff4e0',[.76,.66],[.92,.8]);for(const[x,y]of[[.9,.83],[.95,.78]])disc('#fff4e0',x,y,.045)}
+ if(n===4)['#ff5a4a','#ffc83c','#4fb0d8','#7fc86a'].forEach((c,i)=>{g.beginPath();g.moveTo(.45,.53);g.quadraticCurveTo(.5-wind*.2+i*.03,.4+fl,.42-wind*.6+i*.06,.14+i*.03+wind*.2+fl*(i%2?2:-2));g.lineWidth=.03;g.strokeStyle=c;g.stroke()})}
+function chassis(K,r,q,coil,wind,fl){const P=ink(K,'paint'),at=FORKTOP[K.shape];swing(r);coil([-.42,.06],[(r[0]-.08)*.62-.05,(r[1]-.26)*.55-.08]);fork(q,...at);pipe(K.pipe);SHAPES[K.shape](r,q,P,K,wind);bars(K.bars,at,wind,fl)}
+// ---- garage: how the dog and the bike look ----
 const PARTS={
  coat:{label:'Coat',o:[['Scruffy','#f3e4d0','#cfae93','#7b4a3a','#5e3529'],['Golden','#f5cf86','#d9a552','#e8b45c','#c0832f'],['Husky','#f4f6f8','#c4ccd6','#6f7c8c','#4c5868'],['Night','#4a4350','#332d3a','#2a2430','#1c1822'],['Fox','#fff0e0','#d9a080','#e0713a','#b5502a'],['Choco','#a06a4a','#7c4e34','#6a3f2a','#4a2a1c'],['Spotty','#ffffff','#d4d4dc','#2f2a36','#2f2a36'],['Berry','#ffd9ea','#e8a8c8','#e070a8','#b84a84']]},
  ears:{label:'Ears',draw:1,o:[['Floppy'],['Pointy'],['Fluffy'],['Long']]},
  hat:{label:'Hat',draw:1,o:[['None'],['Helmet'],['Cap'],['Crown'],['Party'],['Wizard'],['Cowboy'],['Viking'],['Beanie']]},
  scarf:{label:'Scarf',o:[['Red','#e8503a'],['Yellow','#ffc83c'],['Green','#4fa85c'],['Blue','#3f8fe0'],['Purple','#8f5ae0'],['Pink','#ff7ab8'],['White','#f4f4f8'],['Black','#2f2a36']]},
  lens:{label:'Goggles',o:[['Mint','#8fe0da'],['Gold','#ffc83c'],['Rose','#ff8ab0'],['Sky','#6fb8ff'],['Lime','#b8f05a'],['Flame','#ff7a3c']]},
- paint:{label:'Bike',o:[['Teal','#12747c','#35b3b0'],['Red','#b8281f','#f0604a'],['Yellow','#c98a10','#ffd04a'],['Blue','#1f4fb0','#5a94f0'],['Green','#2f7a3a','#6cc468'],['Purple','#5a2f9c','#9c6ae8'],['Pink','#c03a80','#ff86bc'],['Orange','#c4551a','#ff9a4a'],['Black','#2a2632','#5c5668'],['White','#c0c6d0','#ffffff']]},
+ shape:{label:'Shape',draw:2,o:[['Classic'],['Chopper'],['Racer'],['Scooter'],['Dirt bike'],['Rocket'],['Bone']]},
+ paint:{label:'Colour',o:[['Teal','#12747c','#35b3b0'],['Red','#b8281f','#f0604a'],['Yellow','#c98a10','#ffd04a'],['Blue','#1f4fb0','#5a94f0'],['Green','#2f7a3a','#6cc468'],['Purple','#5a2f9c','#9c6ae8'],['Pink','#c03a80','#ff86bc'],['Orange','#c4551a','#ff9a4a'],['Black','#2a2632','#5c5668'],['White','#c0c6d0','#ffffff']]},
  decal:{label:'Sticker',draw:1,o:[['None'],['Stripe'],['Flame'],['Bone'],['Star'],['Bolt']]},
- rim:{label:'Wheels',o:[['Silver','#e9edf0'],['Gold','#ffcf4a'],['Red','#ff5a4a'],['Blue','#5ab0ff'],['Green','#7fe07a'],['Pink','#ff8ac8']]}};
-const PLAIN=Object.fromEntries(Object.keys(PARTS).map(k=>[k,0]));
+ bars:{label:'Bars',draw:1,o:[['Standard'],['High'],['Horns'],['Basket'],['Streamers']]},
+ pipe:{label:'Exhaust',draw:1,o:[['Single'],['Twin'],['High'],['Trumpet'],['Short']]},
+ tread:{label:'Wheels',draw:1,o:[['Spokes'],['Disc'],['Star'],['Five'],['Paw']]},
+ rim:{label:'Rims',o:[['Silver','#e9edf0'],['Gold','#ffcf4a'],['Red','#ff5a4a'],['Blue','#5ab0ff'],['Green','#7fe07a'],['Pink','#ff8ac8']]}};
+const DOG=['coat','ears','hat','scarf','lens'],PLAIN=Object.fromEntries(Object.keys(PARTS).map(k=>[k,0]));
 let style={...PLAIN};{const o=store.get('look');if(o)for(const k in PARTS)if(PARTS[k].o[o[k]])style[k]=o[k]}
 const ink=(K,k)=>PARTS[k].o[K[k]];
 function hat(n,K){const P=ink(K,'paint'),dome=(c,h=.3)=>blob(c,[-.215,.07],[-.24,.1+h*.7,-.02,h],[.16,h*.95,.165,.12]);
@@ -1011,32 +1075,24 @@ function decal(n,P){const w=P[1]==='#c0c6d0'?'#ef5a4a':'#fff6e4';if(n===1){line(
  if(n===3)bone(.28,.29,.11,.15,w);
  if(n===4||n===5){g.fillStyle='#ffe45e';g.beginPath();if(n===4)for(let i=0;i<10;i++){const a=i*.6283+.1,r=i%2?.038:.092;g.lineTo(.28+Math.sin(a)*r,.29+Math.cos(a)*r)}else for(const[x,y]of[[.33,.4],[.2,.28],[.28,.28],[.22,.18],[.38,.31],[.3,.31]])g.lineTo(x,y);g.fill()}}
 const pose=()=>{const a=SIM.AX,y=SIM.AY;return{x:0,y:0,a:0,dir:1,vx:0,vy:0,wh:[{x:-a,y,a:.3},{x:a,y,a:.3}]}};
-// a small picture of the rider for a garage button: the head for hats and ears, the tank for stickers
-function thumb(c,k,i){const z=c.width=c.height=112,o=g;g=c.getContext('2d');const[x,y,w]=k==='decal'?[.26,.27,.62]:[.0,1.02,1];g.setTransform(z/w,0,0,-z/w,z/2-x*z/w,z/2+y*z/w);const t=clock;rider(pose(),false,1,{...style,[k]:i});g=o}
-let shop=false;
-function showGarage(){const box=$('parts');box.replaceChildren(...Object.entries(PARTS).map(([k,p])=>{const f=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');f.className='part';f.setAttribute('role','group');f.setAttribute('aria-label',p.label);h.textContent=p.label;r.className='opts';
-  p.o.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.title=o[0];b.setAttribute('aria-label',p.label+': '+o[0]);b.setAttribute('aria-pressed',style[k]===i);if(p.draw){b.className='pic';const c=document.createElement('canvas');b.append(c);thumb(c,k,i)}else{const s=document.createElement('i'),[,c1,c2,c3]=o;s.style.background=k==='coat'?`linear-gradient(135deg,${c1} 50%,${c3} 50%)`:c2?`linear-gradient(135deg,${c2} 50%,${c1} 50%)`:c1;b.append(s)}
-   b.onclick=()=>{style[k]=i;store.set('look',style);sound();tone(520,780,.07,.12,'triangle');const y=box.parentElement.scrollTop,x=box.scrollTop;showGarage();$('parts').children[Object.keys(PARTS).indexOf(k)].querySelectorAll('button')[i].focus({preventScroll:true});box.scrollTop=x};r.append(b)});f.append(h,r);return f}))}
+// a small picture of the rider for a garage button: the head for hats and ears, or the part of the bike being chosen
+function thumb(c,k,i){const z=c.height=112,X=c.width=k==='shape'?176:112,o=g;g=c.getContext('2d');const[x,y,w]={decal:K0=>[K0.shape===3?-.6:.26,K0.shape===3?0:.27,.62],shape:()=>[0,.2,1.75],bars:()=>[.55,.56,1.05],pipe:()=>[-.42,-.18,1.25],tread:()=>[-.85,-.55,.92]}[k]?.(style)||[0,1.02,1];g.setTransform(z/w,0,0,-z/w,X/2-x*z/w,z/2+y*z/w);const t=clock;rider(pose(),false,1,{...style,[k]:i});g=o}
+// The garage shows one part at a time, so it never needs to scroll.
+let shop=false,bay='dog';const chosen={dog:'coat',bike:'shape'};
+function showGarage(){const k=chosen[bay],p=PARTS[k],shown=Object.keys(PARTS).filter(n=>DOG.includes(n)===(bay==='dog'));for(const b of['dog','bike'])$('bay-'+b).setAttribute('aria-pressed',bay===b);
+ $('chips').replaceChildren(...shown.map(n=>{const b=document.createElement('button');b.type='button';b.textContent=PARTS[n].label;b.setAttribute('aria-pressed',n===k);b.onclick=()=>{chosen[bay]=n;sound();showGarage();$('chips').children[shown.indexOf(n)].focus({preventScroll:true})};return b}));
+ $('parts').setAttribute('aria-label',p.label);$('parts').replaceChildren(...p.o.map((o,i)=>{const b=document.createElement('button');b.type='button';b.title=o[0];b.setAttribute('aria-label',p.label+': '+o[0]);b.setAttribute('aria-pressed',style[k]===i);
+  if(p.draw){b.className=p.draw>1?'pic wide':'pic';const c=document.createElement('canvas');b.append(c);thumb(c,k,i)}else{const s=document.createElement('i'),[,c1,c2,c3]=o;s.style.background=k==='coat'?`linear-gradient(135deg,${c1} 50%,${c3} 50%)`:c2?`linear-gradient(135deg,${c2} 50%,${c1} 50%)`:c1;b.append(s)}
+  b.onclick=()=>{style[k]=i;store.set('look',style);sound();tone(520,780,.07,.12,'triangle');showGarage();$('parts').children[i].focus({preventScroll:true})};return b}))}
 $('dice').onclick=()=>{for(const k in PARTS)style[k]=Math.random()*PARTS[k].o.length|0;store.set('look',style);sound();woof();showGarage()};
-$('plain').onclick=()=>{style={...PLAIN};store.set('look',style);sound();showGarage()};
+for(const b of['dog','bike'])$('bay-'+b).onclick=()=>{bay=b;sound();showGarage()};
 function rider(b,out,f,K=style){const C=ink(K,'coat'),PT=ink(K,'paint'),SC=ink(K,'scarf')[1],spots=C[0]==='Spotty',hn=K.hat;
  g.lineCap='round';g.lineJoin='round';const c=Math.cos(b.a),n=Math.sin(b.a),D=f,loc=(x,y)=>{const u=x-b.x,v=y-b.y;return[(u*c+v*n)/D,-u*n+v*c]};
  const w=b.wh.map(h=>loc(h.x,h.y));if(b.dir<0)w.reverse();const [r,q]=w,wind=Math.min(1,Math.hypot(b.vx||0,b.vy||0)/12),fl=calm?0:Math.sin(clock*22)*.05*wind;
- b.wh.forEach(h=>wheel(h.x,h.y,h.a,ink(K,'rim')[1]));
+ b.wh.forEach(h=>wheel(h.x,h.y,h.a,ink(K,'rim')[1],K.tread));
  g.save();g.translate(b.x,b.y);g.rotate(b.a);g.scale(D,1);
  const coil=(a,e)=>{const dx=e[0]-a[0],dy=e[1]-a[1],m=Math.hypot(dx,dy)||1,px=-dy/m*.075,py=dx/m*.075,pts=[a];for(let i=1;i<9;i++){const t=i/9,z=i%2?1:-1;pts.push([a[0]+dx*t+px*z,a[1]+dy*t+py*z])}pts.push(e);line(.04,'#e8503a',...pts)};
- // swing arm, rear shock, front fork
- line(.1,'#6d7884',[-.08,-.26],r);line(.04,'#dfe6ea',[-.08,-.24],r);coil([-.42,.06],[(r[0]-.08)*.62-.05,(r[1]-.26)*.55-.08]);
- line(.11,'#6d7884',[.52,.34],q);line(.045,'#f2f5f6',[.52,.34],q);
- // exhaust, engine with fins, belly
- line(.12,'#7d8894',[.12,-.3],[-.3,-.36],[-.82,-.2]);line(.045,'#eef2f4',[.1,-.28],[-.3,-.33],[-.8,-.18]);
- blob('#3a2a38',[-.24,-.34],[-.28,.02],[.3,.06],[.34,-.2],[.2,-.38]);for(let i=0;i<4;i++)line(.028,'#a7b2bd',[-.12+i*.02,-.02-i*.06],[.24+i*.015,.01-i*.06]);
- g.fillStyle='#a7b2bd';circ(-.08,-.26,.1);g.fill();g.fillStyle='#e9edf0';circ(-.08,-.26,.045);g.fill();
- // mudguard, tank, seat, lamp
- g.beginPath();g.arc(q[0],q[1],.5,.5,2);g.lineWidth=.07;g.strokeStyle=PT[1];g.stroke();
- blob(PT[1],[-.72,.16],[-.4,-.02,.1,.02],[.44,.04],[.62,.3,.46,.36],[.2,.42,.04,.18],[-.3,.1,-.72,.16]);blob(PT[2],[.06,.19],[.24,.38,.45,.33],[.5,.28,.46,.22],[.26,.26,.06,.19]);if(K.decal)decal(K.decal,PT);
- line(.045,'#ffe9c9',[-.1,.07],[.44,.12]);blob('#2b1826',[-.74,.17],[-.8,.28,-.66,.27],[-.3,.17,0,.24],[.04,.16,-.02,.13],[-.36,.08,-.74,.17]);
- g.fillStyle='#dfe6ea';g.beginPath();g.ellipse(.64,.26,.1,.12,0,0,6.3);g.fill();g.fillStyle='#ffe45e';g.beginPath();g.ellipse(.7,.26,.05,.09,0,0,6.3);g.fill();line(.05,'#2b1826',[.52,.34],[.48,.52],[.4,.54]);
+ chassis(K,r,q,coil,wind,fl);
  // tail, back leg, body
  const wag=calm?0:Math.sin(clock*13)*.09,[,F,S,B]=C;
  g.beginPath();g.moveTo(-.46,.3);g.quadraticCurveTo(-.72,.34,-.74+wag*.5,.6+wag);g.lineWidth=.1;g.strokeStyle=B;g.stroke();
